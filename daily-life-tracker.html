@@ -1,0 +1,1538 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <title>日常清单</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+      color: #242824;
+      background: #f5f4ef;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --muted: #777d75;
+      --green: #376b50;
+      --line: #e8e7df;
+      --paper: #fffefa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 18px 112px;
+      background: radial-gradient(ellipse at 50% 0, rgba(220, 229, 213, .55), transparent 36rem), #f5f4ef;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { width: min(100%, 560px); margin: 0 auto; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .date { margin: 0 0 8px; color: var(--muted); font-size: .88rem; }
+    h1 { margin: 0; font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(2.5rem, 9vw, 3.6rem); font-weight: 500; letter-spacing: -.06em; line-height: 1; }
+    h2 { margin: 0; font-size: 1.05rem; font-weight: 720; }
+    h3 { margin: 0; font-size: .98rem; }
+    .actions { display: flex; align-items: center; gap: 9px; }
+    .profile-chip, .icon-button, .primary, .secondary, .quiet, .chip, .tab {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 0; border-radius: 12px; transition: background .16s, transform .16s;
+    }
+    .profile-chip { min-height: 46px; padding: 5px 13px 5px 6px; border: 1px solid var(--line); background: var(--paper); color: #252a26; }
+    .avatar { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; color: white; background: var(--green); font-weight: 700; }
+    .icon-button { width: 46px; height: 46px; color: white; background: #232925; font-size: 1.45rem; }
+    .icon-button:hover { background: var(--green); }
+    .page { display: none; }
+    .page.active { display: block; }
+    .section-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 27px 4px 11px; color: #545a53; font-size: .9rem; font-weight: 700; }
+    .card { border: 1px solid rgba(226, 225, 216, .9); border-radius: 19px; background: rgba(255,255,252,.93); box-shadow: 0 12px 34px rgba(48,56,44,.045); }
+    .card-pad { padding: 19px 20px; }
+    .task-list { display: grid; gap: 10px; }
+    .task-row { display: flex; align-items: center; gap: 13px; min-height: 74px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); }
+    .task-icon { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 13px; color: var(--green); background: #edf2eb; font-size: 1.15rem; }
+    .task-copy { min-width: 0; flex: 1; }
+    .task-copy strong, .task-copy span { display: block; overflow-wrap: anywhere; }
+    .task-copy strong { font-size: .94rem; }
+    .task-copy span { margin-top: 5px; color: var(--muted); font-size: .79rem; }
+    .primary { min-height: 41px; padding: 0 14px; color: #fff; background: var(--green); font-size: .84rem; font-weight: 700; white-space: nowrap; }
+    .primary:hover { background: #2d5942; }
+    .secondary { min-height: 40px; padding: 0 13px; border: 1px solid var(--line); color: #364039; background: #fff; font-size: .86rem; font-weight: 650; }
+    .quiet { min-height: 36px; padding: 0 8px; color: var(--green); background: transparent; font-size: .86rem; font-weight: 700; }
+    .quiet:hover { background: #edf2eb; }
+    .empty { margin: 0; padding: 22px 10px; color: var(--muted); text-align: center; font-size: .9rem; line-height: 1.55; }
+    .quick-card { padding: 18px 19px; }
+    .hint { margin: 0 0 14px; color: var(--muted); font-size: .83rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 9px; }
+    .chip { min-height: 39px; padding: 0 13px; color: #313832; background: #f0f1eb; font-size: .85rem; }
+    .chip:hover { background: #e5ebe2; }
+    .measure-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .measure-preview p { margin: 7px 0 0; color: var(--muted); font-size: .88rem; }
+    .measure-value { margin: 10px 0 0; font-family: Georgia, serif; font-size: 2rem; letter-spacing: -.04em; }
+    .record-form { display: flex; gap: 9px; margin: 14px 0 18px; }
+    .record-form[hidden] { display: none; }
+    .record-form input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #e1e2d9; border-radius: 11px; background: white; outline: 0; }
+    .record-form input:focus, .field input:focus, .field select:focus { border-color: #83a58b; box-shadow: 0 0 0 3px rgba(120,160,126,.14); }
+    .record-list { display: grid; gap: 0; }
+    .record { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 2px; border-bottom: 1px solid var(--line); }
+    .record:last-child { border-bottom: 0; }
+    .record small { display: block; margin-top: 4px; color: var(--muted); }
+    .record strong { font-size: 1.02rem; }
+    .pet-intake-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .intake-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .intake-card > span { color: var(--muted); font-size: .82rem; }
+    .intake-total { display: block; margin: 7px 0 10px; font-family: Georgia, serif; font-size: 1.8rem; }
+    .intake-form { display: flex; gap: 6px; }
+    .intake-form input { width: 100%; min-width: 0; height: 40px; padding: 0 9px; border: 1px solid #e1e2d9; border-radius: 10px; outline: 0; }
+    .intake-form input:focus { border-color: #83a58b; box-shadow: 0 0 0 3px rgba(120,160,126,.14); }
+    .intake-form button { min-width: 56px; padding: 0 9px; }
+    .pet-log-list { margin-top: 13px; }
+    .height-scene { display: block; width: min(100%, 390px); height: auto; margin: 0 auto; border: 2px solid #f1e7c7; border-radius: 17px; box-shadow: 0 8px 20px rgba(81, 77, 52, .06); }
+    .height-control { display: grid; gap: 9px; margin-top: 12px; }
+    .height-control input[type="range"] { width: 100%; accent-color: var(--green); }
+    .height-control-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .height-control-row strong { color: var(--green); font-size: 1.05rem; white-space: nowrap; }
+    .family-height-board { margin: 15px 0; padding: 14px 0; border: 1px solid #e8e7dc; border-radius: 15px; background: #fff; }
+    .family-height-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 14px 9px; }
+    .family-height-heading h3 { margin: 0; font-size: .98rem; }
+    .family-height-heading small { color: var(--muted); font-size: .78rem; }
+    .family-height-chart-scroll { overflow-x: auto; }
+    .family-height-chart { display: block; max-width: none; height: auto; }
+    .height-person-simulator[hidden] { display: none; }
+    .height-legend { display: flex; flex-wrap: wrap; gap: 8px 13px; margin: 14px 0 4px; }
+    .height-legend-item { display: inline-flex; align-items: center; gap: 6px; color: #555d55; font-size: .79rem; }
+    .height-legend-dot { width: 11px; height: 11px; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.1); }
+    .height-record-color { display: inline-block; flex: 0 0 11px; width: 11px; height: 11px; margin-right: 8px; border-radius: 50%; }
+    .height-record-date { display: flex; align-items: flex-start; gap: 7px; }
+    .height-record-date .height-record-color { margin: 5px 0 0; }
+    .subhead { margin: 0 0 14px; color: var(--muted); font-size: .86rem; line-height: 1.6; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .setting-row:last-child { border-bottom: 0; }
+    .setting-row small { display: block; margin-top: 5px; color: var(--muted); }
+    .field { display: grid; gap: 7px; margin: 13px 0; }
+    .field label { color: #555d55; font-size: .83rem; font-weight: 650; }
+    .field input, .field select { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #e1e2d9; border-radius: 11px; background: #fff; outline: 0; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 17px; }
+    .status { padding: 12px 14px; border-radius: 12px; color: #415447; background: #edf2eb; font-size: .84rem; line-height: 1.55; }
+    .status.warning { color: #78552c; background: #f7f0e2; }
+    .people { display: grid; gap: 8px; }
+    .person-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 13px; }
+    .person-row strong { flex: 1; }
+    .person-kind { color: var(--muted); font-size: .78rem; }
+    .person-row.selected { border-color: #8eaa91; background: #f5f8f2; }
+    .profile-select { border: 0; background: transparent; font-weight: 700; outline: none; }
+    .tabs { position: fixed; z-index: 3; right: 0; bottom: 0; left: 0; display: flex; justify-content: center; gap: 0; padding: 9px 12px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid #e5e4dc; background: rgba(250,249,245,.94); backdrop-filter: blur(16px); }
+    .tab { flex: 1; max-width: 140px; min-height: 55px; flex-direction: column; gap: 2px; border-radius: 10px; color: #8a9089; background: transparent; font-size: .71rem; }
+    .tab .symbol { font-size: 1.18rem; line-height: 1; }
+    .tab.active { color: #202722; font-weight: 750; }
+    dialog { width: min(calc(100% - 28px), 440px); max-height: min(86vh, 720px); padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: 0 24px 80px rgba(0,0,0,.2); }
+    dialog::backdrop { background: rgba(25,31,26,.38); backdrop-filter: blur(3px); }
+    .dialog-inner { padding: 21px; }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .dialog-head button { width: 34px; height: 34px; border: 0; border-radius: 10px; color: #6f766f; background: #f0f1eb; font-size: 1.1rem; }
+    .inline-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+    .notice { position: fixed; z-index: 5; right: 18px; bottom: 82px; left: 18px; width: fit-content; max-width: calc(100% - 36px); margin: auto; padding: 11px 15px; border-radius: 11px; color: #fff; background: #263d30; box-shadow: 0 8px 26px rgba(0,0,0,.15); font-size: .85rem; }
+    .notice[hidden] { display: none; }
+    .tiny { margin: 12px 2px 0; color: var(--muted); font-size: .76rem; line-height: 1.55; }
+    [hidden] { display: none !important; }
+    @media (max-width: 430px) {
+      body { padding: 25px 14px 105px; }
+      .section-label { margin-top: 23px; }
+      .task-row { gap: 10px; padding: 10px; }
+      .task-icon { flex-basis: 38px; width: 38px; height: 38px; }
+      .primary { padding: 0 10px; }
+      .card-pad, .quick-card { padding-right: 16px; padding-left: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topline">
+      <div>
+        <p class="date" id="today-date"></p>
+        <h1 id="page-title">日常</h1>
+      </div>
+      <div class="actions">
+        <div class="profile-chip" id="profile-menu">
+          <span class="avatar" id="avatar">我</span><select class="profile-select" id="person-select" aria-label="当前成员"></select>
+        </div>
+        <button class="icon-button" id="open-add" type="button" aria-label="添加设备或事项">＋</button>
+      </div>
+    </header>
+
+    <section class="page active" id="page-today">
+      <div class="section-label"><span>今天要处理</span><span class="count" id="due-count"></span></div>
+      <div class="task-list" id="due-list"></div>
+      <div class="section-label"><span>接下来</span><button class="quiet" type="button" data-open-add>＋ 添加</button></div>
+      <div class="card card-pad"><div class="task-list" id="upcoming-list"></div></div>
+      <div class="section-label"><span>快捷添加</span></div>
+      <section class="card quick-card">
+        <p class="hint">点选常用物品，再调整周期也可以</p>
+        <div class="chips">
+          <button class="chip" data-quick="给手机充电|charge|1|days|📱">📱 手机</button>
+          <button class="chip" data-quick="给手表充电|charge|2|days|⌚">⌚ 手表</button>
+          <button class="chip" data-quick="给耳机充电|charge|7|days|🎧">🎧 耳机</button>
+          <button class="chip" data-quick="更换牙刷头|replace|3|months|🪥">🪥 牙刷头</button>
+          <button class="chip" data-quick="更换净水滤芯|replace|3|months|💧">💧 滤芯</button>
+        </div>
+      </section>
+      <section id="pet-care" hidden>
+        <div class="section-label"><span>今天的饮食与饮水</span><span class="count">累计</span></div>
+        <section class="card card-pad">
+          <div class="pet-intake-grid">
+            <div class="intake-card">
+              <span>食物（克）</span>
+              <strong class="intake-total" id="food-total">0 g</strong>
+              <form class="intake-form" id="food-form">
+                <input id="food-amount" type="number" min="0.1" max="100000" step="0.1" placeholder="克数" aria-label="食物克数" required>
+                <button class="primary" type="submit">记录</button>
+              </form>
+            </div>
+            <div class="intake-card">
+              <span>饮水（毫升）</span>
+              <strong class="intake-total" id="water-total">0 ml</strong>
+              <form class="intake-form" id="water-form">
+                <input id="water-amount" type="number" min="0.1" max="100000" step="0.1" placeholder="毫升" aria-label="饮水毫升数" required>
+                <button class="primary" type="submit">记录</button>
+              </form>
+            </div>
+          </div>
+          <p class="tiny">记录每次喂食和饮水，页面会汇总今天的总量；体重可在「体重」页记录。</p>
+          <div class="record-list pet-log-list" id="pet-log-list"></div>
+        </section>
+      </section>
+      <div class="section-label"><span>最近体重</span><button class="quiet" type="button" data-tab="weight">查看记录 →</button></div>
+      <section class="card card-pad measure-preview" id="weight-preview"></section>
+    </section>
+
+    <section class="page" id="page-weight">
+      <div class="section-label"><span>体重记录</span><span class="count" id="weight-count"></span></div>
+      <section class="card card-pad">
+        <h2>记下今天的体重</h2>
+        <form class="record-form" id="weight-form">
+          <input id="weight-value" type="number" min="1" max="1000" step="0.1" placeholder="例如 62.4" aria-label="体重公斤数" required>
+          <button class="primary" type="submit">保存</button>
+        </form>
+        <div class="record-list" id="weight-records"></div>
+      </section>
+    </section>
+
+    <section class="page" id="page-height">
+      <div class="section-label"><span>身高记录</span><span class="count" id="height-count"></span></div>
+      <section class="card card-pad">
+        <h2>身高变化</h2>
+        <p class="subhead">选择“家庭”查看全体成员的卡通形象和最近身高（从高到矮），或选择成员查看个人记录。新记录归属顶部当前成员；尺上的大卡通人形按该成员的最近身高显示。</p>
+        <div class="field">
+          <label for="height-person-filter">查看记录范围</label>
+          <select id="height-person-filter" aria-label="选择身高记录范围"></select>
+        </div>
+        <section class="family-height-board" id="family-height-board" aria-label="家庭成员身高排行" hidden>
+          <div class="family-height-heading">
+            <h3>家庭身高对比</h3>
+            <small>按最近身高由高到矮</small>
+          </div>
+          <div class="family-height-chart-scroll">
+            <svg class="family-height-chart" id="family-height-chart" role="img" aria-label="家庭成员身高对比图"></svg>
+          </div>
+        </section>
+        <div id="height-person-simulator">
+        <svg class="height-scene" id="height-scene" viewBox="0 0 420 535" role="img" aria-labelledby="height-scene-title height-scene-description">
+          <title id="height-scene-title">卡通身高尺和成员记录标记</title>
+          <desc id="height-scene-description">左边是按身高比例缩放的卡通人形，右边是厘米刻度尺，彩色圆点标记每次身高记录。</desc>
+          <rect x="0" y="0" width="420" height="535" rx="14" fill="#faf9f4"></rect>
+          <circle cx="69" cy="147" r="8" fill="#f3bd55"></circle>
+          <path d="M225 116 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1z" fill="#ee9b87"></path>
+          <line x1="42" y1="500" x2="390" y2="500" stroke="#d7cdb5" stroke-width="3" stroke-linecap="round"></line>
+          <rect x="292" y="65" width="28" height="437" rx="6" fill="#fff0b8" stroke="#d9bd69" stroke-width="2"></rect>
+          <g id="height-ticks"></g>
+          <g id="height-person"></g>
+          <line id="height-guide" x1="185" x2="293" y1="194" y2="194" stroke="#b65d48" stroke-width="2" stroke-dasharray="5 4"></line>
+          <path id="height-marker" d="M286 188 L300 194 L286 200 Z" fill="#b65d48"></path>
+          <rect id="height-readout-bg" x="326" y="182" width="82" height="25" rx="9" fill="#376b50"></rect>
+          <text id="height-readout" x="367" y="199" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">170 cm</text>
+          <g id="height-record-markers"></g>
+        </svg>
+        <div class="height-control">
+          <div class="height-control-row"><label for="height-slider">模拟身高</label><strong id="height-live-value">170 cm</strong></div>
+          <input id="height-slider" type="range" min="50" max="240" step="0.1" value="170" aria-label="拖动调整模拟身高">
+        </div>
+        <p class="tiny">这是按刻度比例绘制的模拟示意，并非摄像头或真实测量设备。实际身高请使用实体量尺测量后记录。</p>
+        </div>
+        <p class="tiny" id="height-record-owner"></p>
+        <form class="record-form" id="height-form">
+          <input id="height-value" type="number" min="50" max="240" step="0.1" value="170" aria-label="身高厘米数" required>
+          <button class="primary" type="submit">记录</button>
+        </form>
+        <div class="height-legend" id="height-legend" aria-label="身高记录成员图例"></div>
+        <div class="record-list" id="height-records"></div>
+      </section>
+    </section>
+
+    <section class="page" id="page-me">
+      <div class="section-label"><span>成员</span><button class="quiet" id="add-person" type="button">＋ 添加成员</button></div>
+      <section class="card card-pad"><div class="people" id="people-list"></div></section>
+      <div class="section-label"><span>家庭共享与云同步</span></div>
+      <section class="card card-pad">
+        <div class="status warning" id="cloud-status">本地保存中。要跨设备共享，请配置 Supabase 后端。</div>
+        <form id="cloud-config-form">
+          <div class="field"><label for="supabase-url">Supabase Project URL</label><input id="supabase-url" type="url" placeholder="https://your-project.supabase.co" autocomplete="url"></div>
+          <div class="field"><label for="supabase-key">Anon / publishable key</label><input id="supabase-key" type="password" placeholder="sb_publishable_… 或 anon key" autocomplete="off"></div>
+          <div class="form-actions"><button class="primary" type="submit">连接项目</button></div>
+        </form>
+        <p class="tiny">先创建 Supabase 项目并运行 <a href="./supabase-setup.sql" target="_blank" rel="noreferrer">数据库设置 SQL</a>；旧项目请重新运行以添加图标和宠物记录字段。只填写公开 anon/publishable key，绝不要使用 service_role key。云登录需把此页面部署到 HTTPS 地址，并加入 Supabase Auth 的允许回调地址。</p>
+        <div id="auth-area" hidden>
+          <form id="auth-form">
+            <div class="field"><label for="auth-email">邮箱登录</label><input id="auth-email" type="email" placeholder="name@example.com" autocomplete="email" required></div>
+            <button class="secondary" type="submit">发送登录链接</button>
+          </form>
+          <div class="inline-actions" id="family-actions" hidden>
+            <button class="secondary" id="create-family" type="button">创建家庭</button>
+            <button class="secondary" id="join-family" type="button">加入家庭</button>
+            <button class="secondary" id="make-invite" type="button" hidden>生成邀请代码</button>
+            <button class="quiet" id="sign-out" type="button">退出登录</button>
+          </div>
+        </div>
+      </section>
+      <p class="tiny">本地模式数据仅在这台设备的浏览器中。云端连接后，家庭成员、周期事项和测量记录会同步到同一家庭。</p>
+    </section>
+
+    <nav class="tabs" aria-label="主要页面">
+      <button class="tab active" type="button" data-tab="today"><span class="symbol">⌂</span><span>今天</span></button>
+      <button class="tab" type="button" data-tab="weight"><span class="symbol">↗</span><span>体重</span></button>
+      <button class="tab" type="button" data-tab="height"><span class="symbol">↕</span><span>身高</span></button>
+      <button class="tab" type="button" data-tab="me"><span class="symbol">○</span><span>我的</span></button>
+    </nav>
+  </main>
+
+  <dialog id="item-dialog">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2>添加设备或事项</h2><button type="button" data-close-dialog aria-label="关闭">×</button></div>
+      <form id="item-form">
+        <div class="field"><label for="item-title">名称</label><input id="item-title" maxlength="80" placeholder="例如：手机、充电宝、净水滤芯" required></div>
+        <div class="field"><label for="item-action">类型</label><select id="item-action"><option value="charge">充电</option><option value="replace">更换</option><option value="other">日常事项</option></select></div>
+        <div class="field"><label for="item-icon">图标</label><select id="item-icon"><option value="📦">📦 通用</option><option value="📱">📱 手机</option><option value="⌚">⌚ 手表</option><option value="🎧">🎧 耳机</option><option value="🪥">🪥 牙刷</option><option value="💧">💧 滤芯/水</option><option value="🔋">🔋 电池</option><option value="🔌">🔌 电源</option><option value="🧹">🧹 清洁</option><option value="🧴">🧴 日用品</option><option value="🌱">🌱 植物</option><option value="custom">自定义图标…</option></select></div>
+        <div class="field" id="custom-icon-field" hidden><label for="custom-icon">输入一个图标或 emoji</label><input id="custom-icon" maxlength="8" placeholder="例如 🌈"></div>
+        <div class="field"><label for="item-interval">周期</label><div style="display:flex;gap:8px"><input id="item-interval" type="number" min="1" max="999" value="1" required><select id="item-unit"><option value="days">天</option><option value="weeks">周</option><option value="months">个月</option><option value="years">年</option></select></div></div>
+        <div class="field"><label for="item-last-done">上次完成日期</label><input id="item-last-done" type="date" required></div>
+        <div class="form-actions"><button class="secondary" type="button" data-close-dialog>取消</button><button class="primary" type="submit">保存事项</button></div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="person-dialog">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2>添加成员</h2><button type="button" data-close-dialog aria-label="关闭">×</button></div>
+      <form id="person-form"><div class="field"><label for="person-name">成员称呼</label><input id="person-name" maxlength="40" placeholder="例如：家人、豆豆" required></div><div class="field"><label for="person-kind">成员类型</label><select id="person-kind"><option value="human">家人</option><option value="pet">宠物</option></select></div><div class="form-actions"><button class="secondary" type="button" data-close-dialog>取消</button><button class="primary" type="submit">添加</button></div></form>
+    </div>
+  </dialog>
+
+  <div class="notice" id="notice" role="status" hidden></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var stateKey = "daily-life-tracker-v2";
+      var legacyKey = "daily-life-tracker-v1";
+      var cloudKey = "daily-life-tracker-cloud";
+      var cloudCacheKey = "daily-life-tracker-cloud-cache";
+      var today = dateKey(new Date());
+      var config = readJson(cloudKey, {});
+      var savedState = readJson(stateKey, null);
+      var state = savedState && savedState.schemaVersion ? savedState : migrateOldState() || savedState || initialState();
+      if (savedState && savedState.schemaVersion < 4) {
+        state.items.forEach(function (item) {
+          if (item.title.toLowerCase() === "charge phone") {
+            item.title = "给手机充电";
+            item.action = "charge";
+          } else if (item.action !== "charge" && item.action !== "replace") {
+            item.action = "other";
+          }
+        });
+      }
+      if (savedState && savedState.schemaVersion < 5) {
+        state.people.forEach(function (person) { person.kind = person.kind === "pet" ? "pet" : "human"; });
+        state.petLogs = Array.isArray(state.petLogs) ? state.petLogs : [];
+      }
+      state.schemaVersion = 5;
+      var selectedPerson = state.people[0] ? state.people[0].id : "";
+      var heightPersonFilter = selectedPerson;
+      var currentTab = "today";
+      var cloud = null;
+      var sessionUser = null;
+      var familyId = config.familyId || "";
+      var remoteLoading = false;
+      var joiningInvite = false;
+      var pendingInvite = config.pendingInvite || "";
+      var realtimeChannel = null;
+      var noticeTimer;
+
+      function dateKey(date) {
+        return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+      }
+
+      function renderHeightRuler() {
+        var ticks = document.getElementById("height-ticks");
+        var svgNS = "http://www.w3.org/2000/svg";
+        for (var centimeters = 0; centimeters <= 240; centimeters += 5) {
+          var y = 500 - centimeters * 1.8;
+          var major = centimeters % 10 === 0;
+          var line = document.createElementNS(svgNS, "line");
+          line.setAttribute("x1", "296");
+          line.setAttribute("x2", major ? "318" : "308");
+          line.setAttribute("y1", String(y));
+          line.setAttribute("y2", String(y));
+          line.setAttribute("stroke", major ? "#726e60" : "#a8a392");
+          line.setAttribute("stroke-width", major ? "1.5" : "1");
+          ticks.appendChild(line);
+          if (major) {
+            var label = document.createElementNS(svgNS, "text");
+            label.setAttribute("x", "324");
+            label.setAttribute("y", String(y + 3));
+            label.setAttribute("fill", "#656256");
+            label.setAttribute("font-size", "8");
+            label.textContent = String(centimeters);
+            ticks.appendChild(label);
+          }
+        }
+      }
+
+      function personColor(personId) {
+        var colors = ["#ed6a5a", "#4682d8", "#e7a52f", "#8b64c7", "#28a28a", "#d65f9e", "#6e9a43", "#e17055", "#287c9e", "#b04b8b", "#7475cc", "#9d713b"];
+        var orderedPeople = state.people.slice().sort(function (a, b) { return a.id.localeCompare(b.id); });
+        var index = orderedPeople.findIndex(function (person) { return person.id === personId; });
+        return colors[(index < 0 ? 0 : index) % colors.length];
+      }
+
+      function avatarVariantForPerson(person) {
+        var name = String(person && person.name || "").trim().toLowerCase();
+        if (name.indexOf("phoebe") !== -1) return "phoebe";
+        if (name.indexOf("payton") !== -1) return "payton";
+        if (name.indexOf("fei") !== -1 || name === "我") return "fei";
+        return "generic";
+      }
+
+      function drawHeightAvatar(parent, person, color) {
+        var svgNS = "http://www.w3.org/2000/svg";
+        var add = function (name, attributes) {
+          var shape = document.createElementNS(svgNS, name);
+          Object.keys(attributes).forEach(function (key) { shape.setAttribute(key, String(attributes[key])); });
+          parent.appendChild(shape);
+          return shape;
+        };
+        var variant = avatarVariantForPerson(person);
+        parent.setAttribute("data-avatar", variant);
+        var skin = "#f3c3a2";
+        var darkHair = "#282b31";
+        var pants = "#425c83";
+
+        if (variant === "phoebe") {
+          add("path", { d: "M22 20 C17 10 23 2 33 1 C48 -2 59 8 56 23 L55 40 L50 44 L49 25 L27 25 L26 42 L20 38Z", fill: darkHair });
+          add("path", { d: "M23 41 Q38 34 53 41 L59 101 Q59 109 52 112 L24 112 Q17 109 17 101Z", fill: "#91b8e4", stroke: "#7197c2", "stroke-width": "1.5" });
+          add("path", { d: "M23 49 L17 98 M53 49 L59 98", fill: "none", stroke: "#91b8e4", "stroke-width": "8", "stroke-linecap": "round" });
+          [25, 31, 37, 43, 49].forEach(function (x) { add("path", { d: "M" + x + " 47 L" + x + " 106", fill: "none", stroke: "#dceafa", "stroke-width": "1.4" }); });
+          add("path", { d: "M24 111 L37 111 L36 167 Q36 175 28 175 Q20 175 20 167Z M39 111 L52 111 L56 167 Q56 175 48 175 Q40 175 40 167Z", fill: pants });
+          add("path", { d: "M24 171 L20 177 L34 177 M45 171 L42 177 L57 177", fill: "none", stroke: "#f0a26d", "stroke-width": "4", "stroke-linecap": "round" });
+          add("path", { d: "M33 35 L33 45 L43 45 L43 35", fill: skin });
+          add("circle", { cx: "38", cy: "20", r: "15", fill: skin });
+          add("path", { d: "M23 17 Q29 3 41 6 Q51 7 54 18 Q46 14 39 15 Q31 14 23 22Z", fill: darkHair });
+          add("circle", { cx: "31", cy: "20", r: "1.2", fill: "#302b2a" });
+          add("circle", { cx: "45", cy: "20", r: "1.2", fill: "#302b2a" });
+          add("circle", { cx: "30", cy: "20", r: "9", fill: "#d7e8f4", "fill-opacity": ".18", stroke: "#47545d", "stroke-width": "2" });
+          add("circle", { cx: "46", cy: "20", r: "9", fill: "#d7e8f4", "fill-opacity": ".18", stroke: "#47545d", "stroke-width": "2" });
+          add("path", { d: "M39 20 L37 20 M35 28 Q38 31 41 28", fill: "none", stroke: "#815249", "stroke-width": "1.6", "stroke-linecap": "round" });
+          add("path", { d: "M32 113 L38 120 L44 113", fill: "none", stroke: "#fff", "stroke-width": "2" });
+          add("circle", { cx: "38", cy: "124", r: "2.5", fill: "#dfb54e" });
+          return;
+        }
+
+        if (variant === "payton") {
+          add("ellipse", { cx: "57", cy: "9", rx: "7", ry: "10", fill: darkHair });
+          add("path", { d: "M22 21 C20 9 28 3 38 3 C50 3 56 11 53 26 L49 35 L26 35Z", fill: darkHair });
+          add("path", { d: "M26 112 L37 112 L35 168 Q35 176 28 176 Q21 176 21 168Z M39 112 L50 112 L55 168 Q55 176 48 176 Q41 176 40 168Z", fill: skin });
+          add("path", { d: "M24 170 L20 177 L34 177 M47 170 L43 177 L58 177", fill: "none", stroke: "#f0a26d", "stroke-width": "4", "stroke-linecap": "round" });
+          add("path", { d: "M23 43 L18 91 M53 43 L58 91", fill: "none", stroke: skin, "stroke-width": "7", "stroke-linecap": "round" });
+          add("path", { d: "M29 40 L33 56 M47 40 L43 56", fill: "none", stroke: "#8bb4e1", "stroke-width": "3", "stroke-linecap": "round" });
+          add("path", { d: "M27 52 Q38 48 49 52 L61 108 Q38 119 15 108Z", fill: "#fbfcfa", stroke: "#a9c5e1", "stroke-width": "1.5" });
+          [[27,67],[43,73],[33,91],[49,99],[22,104]].forEach(function (point) {
+            add("circle", { cx: point[0], cy: point[1], r: "2.5", fill: "#78a8d7" });
+            add("circle", { cx: point[0] + 3, cy: point[1], r: "1.2", fill: "#f1c768" });
+          });
+          add("path", { d: "M31 35 L31 43 L44 43 L44 35", fill: skin });
+          add("circle", { cx: "38", cy: "20", r: "15", fill: skin });
+          add("path", { d: "M23 17 Q27 3 40 5 Q50 6 53 17 Q44 12 38 14 Q31 13 23 22Z", fill: darkHair });
+          add("circle", { cx: "33", cy: "21", r: "1.3", fill: "#302b2a" });
+          add("circle", { cx: "44", cy: "21", r: "1.3", fill: "#302b2a" });
+          add("path", { d: "M34 28 Q38 31 42 28", fill: "none", stroke: "#a65c55", "stroke-width": "1.7", "stroke-linecap": "round" });
+          add("path", { d: "M50 10 Q57 2 62 8", fill: "none", stroke: darkHair, "stroke-width": "4", "stroke-linecap": "round" });
+          return;
+        }
+
+        if (variant === "fei") {
+          add("path", { d: "M22 20 C19 9 27 2 38 2 C50 2 57 9 54 22 L50 30 L25 30Z", fill: darkHair });
+          add("path", { d: "M25 41 L38 46 L51 41 L58 103 L50 112 L26 112 L18 103Z", fill: "#fff" });
+          add("path", { d: "M22 39 L37 45 L34 112 L17 108 L15 52Z M54 39 L39 45 L42 112 L59 108 L61 52Z", fill: "#8db7e5", stroke: "#7197c2", "stroke-width": "1.4" });
+          add("path", { d: "M22 48 L17 97 M54 48 L59 97", fill: "none", stroke: "#8db7e5", "stroke-width": "8", "stroke-linecap": "round" });
+          add("path", { d: "M12 98 L12 108 M64 98 L64 108", fill: "none", stroke: skin, "stroke-width": "8", "stroke-linecap": "round" });
+          add("path", { d: "M26 111 L38 111 L36 168 Q36 176 29 176 Q21 176 21 168Z M38 111 L51 111 L55 168 Q55 176 47 176 Q40 176 40 168Z", fill: "#40536a" });
+          add("path", { d: "M24 171 L20 177 L34 177 M47 171 L43 177 L58 177", fill: "none", stroke: "#373c43", "stroke-width": "4", "stroke-linecap": "round" });
+          add("path", { d: "M33 35 L33 45 L43 45 L43 35", fill: skin });
+          add("circle", { cx: "38", cy: "20", r: "15", fill: skin });
+          add("path", { d: "M23 17 Q26 3 39 5 Q50 5 54 17 Q45 13 38 14 Q30 13 23 21Z", fill: darkHair });
+          add("rect", { x: "23", y: "15", width: "17", height: "11", rx: "4", fill: "#263849", stroke: "#202833", "stroke-width": "1.5" });
+          add("rect", { x: "40", y: "15", width: "17", height: "11", rx: "4", fill: "#263849", stroke: "#202833", "stroke-width": "1.5" });
+          add("path", { d: "M40 20 L40 20 M33 31 Q38 34 43 31", fill: "none", stroke: "#a65c55", "stroke-width": "1.8", "stroke-linecap": "round" });
+          add("path", { d: "M30 43 L38 52 L46 43 M38 52 L38 110", fill: "none", stroke: "#7197c2", "stroke-width": "1.7" });
+          return;
+        }
+
+        add("path", { d: "M24 108 L38 108 L36 169 Q36 177 29 177 Q21 177 21 169Z M38 108 L52 108 L55 169 Q55 177 47 177 Q40 177 40 169Z", fill: pants });
+        add("path", { d: "M23 39 Q38 33 53 39 L60 103 Q60 110 52 112 L24 112 Q16 110 16 103Z", fill: color });
+        add("path", { d: "M22 45 L16 102 M54 45 L60 102", fill: "none", stroke: color, "stroke-width": "8", "stroke-linecap": "round" });
+        add("path", { d: "M33 34 L33 45 L43 45 L43 34", fill: skin });
+        add("circle", { cx: "38", cy: "19", r: "15", fill: skin });
+        add("path", { d: "M23 17 Q27 3 40 5 Q51 6 54 18 Q45 13 38 14 Q30 13 23 21Z", fill: darkHair });
+        add("circle", { cx: "32", cy: "20", r: "1.3", fill: "#302b2a" });
+        add("circle", { cx: "44", cy: "20", r: "1.3", fill: "#302b2a" });
+        add("path", { d: "M34 28 Q38 31 42 28", fill: "none", stroke: "#a65c55", "stroke-width": "1.7", "stroke-linecap": "round" });
+      }
+
+      function renderHeightMarkers(records) {
+        var markers = document.getElementById("height-record-markers");
+        var svgNS = "http://www.w3.org/2000/svg";
+        var lanes = {};
+        markers.replaceChildren();
+        records.slice().sort(function (a, b) { return Number(a.value) - Number(b.value); }).forEach(function (record) {
+          var centimeters = Number(record.value) * (record.unit === "in" ? 2.54 : 1);
+          if (!Number.isFinite(centimeters)) return;
+          var y = 500 - Math.max(50, Math.min(240, centimeters)) * 1.8;
+          var band = String(Math.round(y / 8));
+          var lane = lanes[band] || 0;
+          lanes[band] = lane + 1;
+          var x = 296 + (lane % 6) * 4;
+          var yOffset = (Math.floor(lane / 6) % 3 - 1) * 2;
+          var circle = document.createElementNS(svgNS, "circle");
+          circle.setAttribute("cx", String(x));
+          circle.setAttribute("cy", String(y + yOffset));
+          circle.setAttribute("r", "3.8");
+          circle.setAttribute("fill", personColor(record.personId));
+          circle.setAttribute("stroke", "#fff");
+          circle.setAttribute("stroke-width", "1.3");
+          circle.setAttribute("data-record-id", record.id);
+          var tooltip = document.createElementNS(svgNS, "title");
+          tooltip.textContent = personName(record.personId) + " · " + record.date + " · " + record.value + " " + record.unit;
+          circle.appendChild(tooltip);
+          markers.appendChild(circle);
+        });
+      }
+
+      function renderHeightLegend(records) {
+        var legend = document.getElementById("height-legend");
+        legend.replaceChildren();
+        var counts = {};
+        records.forEach(function (record) {
+          counts[record.personId] = (counts[record.personId] || 0) + 1;
+        });
+        state.people.forEach(function (person) {
+          if (!counts[person.id]) return;
+          var item = document.createElement("span");
+          item.className = "height-legend-item";
+          var dot = document.createElement("span");
+          dot.className = "height-legend-dot";
+          dot.style.backgroundColor = personColor(person.id);
+          var label = document.createElement("span");
+          label.textContent = person.name + " · " + counts[person.id] + " 次";
+          item.append(dot, label);
+          legend.appendChild(item);
+        });
+      }
+
+      function updateHeightVisualization(rawHeight) {
+        var height = Number(rawHeight);
+        if (!Number.isFinite(height)) height = 170;
+        height = Math.max(50, Math.min(240, height));
+        var y = 500 - height * 1.8;
+        var scale = height / 170;
+        var label = Number.isInteger(height) ? String(height) : height.toFixed(1);
+        document.getElementById("height-person").setAttribute("transform", "translate(145 497) scale(" + (scale * 1.7) + ") translate(-38 -180)");
+        var guide = document.getElementById("height-guide");
+        guide.setAttribute("y1", String(y));
+        guide.setAttribute("y2", String(y));
+        document.getElementById("height-marker").setAttribute("d", "M286 " + (y - 6) + " L300 " + y + " L286 " + (y + 6) + " Z");
+        document.getElementById("height-readout-bg").setAttribute("y", String(y - 13));
+        document.getElementById("height-readout").setAttribute("y", String(y + 4));
+        document.getElementById("height-readout").textContent = label + " cm";
+        document.getElementById("height-live-value").textContent = label + " cm";
+      }
+
+      function readJson(key, fallback) {
+        try {
+          var value = window.localStorage.getItem(key);
+          return value ? JSON.parse(value) : fallback;
+        } catch (error) {
+          return fallback;
+        }
+      }
+
+      function saveCurrentState() {
+        if (cloud && sessionUser && familyId) saveCloudCache();
+        else saveLocal();
+      }
+
+      function uid() {
+        return window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+      }
+
+      function initialState() {
+        var person = { id: uid(), name: "我", kind: "human" };
+        return {
+          schemaVersion: 5,
+          people: [person],
+          items: [{ id: uid(), personId: person.id, title: "给手机充电", action: "charge", interval: 1, unit: "days", lastDone: addDays(today, -1) }],
+          measurements: [],
+          petLogs: []
+        };
+      }
+
+      function migrateOldState() {
+        var old = readJson(legacyKey, null);
+        if (!old || !Array.isArray(old.tasks)) return null;
+        var person = { id: uid(), name: "我", kind: "human" };
+        var items = old.tasks.filter(function (task) { return task && typeof task.title === "string"; }).map(function (task) {
+          var isCharging = /charge|充电/i.test(task.title);
+          var title = task.title.toLowerCase() === "charge phone" ? "给手机充电" : task.title;
+          return { id: uid(), personId: person.id, title: title, action: isCharging ? "charge" : "other", interval: 1, unit: "days", lastDone: task.done ? today : addDays(today, -1) };
+        });
+        if (!items.length) items.push({ id: uid(), personId: person.id, title: "给手机充电", action: "charge", interval: 1, unit: "days", lastDone: addDays(today, -1) });
+        return { schemaVersion: 5, people: [person], items: items, measurements: [], petLogs: [] };
+      }
+
+      function addDays(day, amount) {
+        var date = new Date(day + "T12:00:00");
+        date.setDate(date.getDate() + amount);
+        return dateKey(date);
+      }
+
+      function addInterval(day, amount, unit) {
+        var date = new Date(day + "T12:00:00");
+        if (unit === "days") date.setDate(date.getDate() + amount);
+        else if (unit === "weeks") date.setDate(date.getDate() + amount * 7);
+        else if (unit === "months") date.setMonth(date.getMonth() + amount);
+        else if (unit === "years") date.setFullYear(date.getFullYear() + amount);
+        return dateKey(date);
+      }
+
+      function daysBetween(first, second) {
+        return Math.round((new Date(first + "T12:00:00") - new Date(second + "T12:00:00")) / 86400000);
+      }
+
+      function labelUnit(unit) {
+        return { days: "天", weeks: "周", months: "个月", years: "年" }[unit] || "天";
+      }
+
+      function personName(id) {
+        var person = state.people.find(function (item) { return item.id === id; });
+        return person ? person.name : "我";
+      }
+
+      function saveLocal() {
+        try {
+          window.localStorage.setItem(stateKey, JSON.stringify(state));
+        } catch (error) {
+          showNotice("无法保存到浏览器，请检查设备存储空间。");
+        }
+      }
+
+      function saveCloudCache() {
+        try {
+          window.localStorage.setItem(cloudCacheKey, JSON.stringify(state));
+        } catch (error) {
+          showNotice("无法保存云端缓存，请检查设备存储空间。");
+        }
+      }
+
+      function showNotice(message) {
+        var node = document.getElementById("notice");
+        node.textContent = message;
+        node.hidden = false;
+        window.clearTimeout(noticeTimer);
+        noticeTimer = window.setTimeout(function () { node.hidden = true; }, 4200);
+      }
+
+      function setStatus(message, warning) {
+        var node = document.getElementById("cloud-status");
+        node.textContent = message;
+        node.classList.toggle("warning", !!warning);
+      }
+
+      function displayDate() {
+        document.getElementById("today-date").textContent = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "long" }).format(new Date());
+      }
+
+      function buildPersonSelect() {
+        var select = document.getElementById("person-select");
+        select.replaceChildren();
+        state.people.forEach(function (person) {
+          var option = document.createElement("option");
+          option.value = person.id;
+          option.textContent = (person.kind === "pet" ? "🐾 " : "") + person.name;
+          select.appendChild(option);
+        });
+        if (!state.people.some(function (person) { return person.id === selectedPerson; })) selectedPerson = state.people[0] ? state.people[0].id : "";
+        select.value = selectedPerson;
+        var current = state.people.find(function (person) { return person.id === selectedPerson; });
+        document.getElementById("avatar").textContent = current && current.kind === "pet" ? "🐾" : (personName(selectedPerson).trim().charAt(0) || "我");
+      }
+
+      function dueDate(item) {
+        return addInterval(item.lastDone, Number(item.interval), item.unit);
+      }
+
+      function intervalText(item) {
+        var action = item.action === "charge" ? "充电" : item.action === "replace" ? "更换" : "";
+        return "每 " + item.interval + " " + labelUnit(item.unit) + action;
+      }
+
+      function dueText(item) {
+        var diff = daysBetween(dueDate(item), today);
+        if (item.lastDone === today) return "今天已处理 · " + intervalText(item);
+        if (diff < 0) return "已超期 " + Math.abs(diff) + " 天 · " + intervalText(item);
+        if (diff === 0) return "今天到期 · " + intervalText(item);
+        if (diff === 1) return "明天到期 · " + intervalText(item);
+        return "还剩 " + diff + " 天 · " + intervalText(item);
+      }
+
+      function actionText(item) {
+        return item.action === "charge" ? "刚充好" : item.action === "replace" ? "刚换好" : "已完成";
+      }
+
+      function makeTaskRow(item, showAction) {
+        var row = document.createElement("article");
+        row.className = "task-row";
+        var icon = document.createElement("div");
+        icon.className = "task-icon";
+        icon.textContent = item.icon || (item.action === "charge" ? "↯" : item.action === "replace" ? "⟳" : "✓");
+        var copy = document.createElement("div");
+        copy.className = "task-copy";
+        var title = document.createElement("strong");
+        title.textContent = item.title;
+        var meta = document.createElement("span");
+        meta.textContent = personName(item.personId) + " · " + dueText(item);
+        copy.append(title, meta);
+        row.append(icon, copy);
+        if (showAction && item.lastDone !== today) {
+          var done = document.createElement("button");
+          done.type = "button";
+          done.className = "primary";
+          done.textContent = actionText(item);
+          done.addEventListener("click", function () { markDone(item); });
+          row.appendChild(done);
+        }
+        var remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "quiet";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "删除 " + item.title);
+        remove.addEventListener("click", function () { removeItem(item); });
+        row.appendChild(remove);
+        return row;
+      }
+
+      function renderHome() {
+        var dueList = document.getElementById("due-list");
+        var upcomingList = document.getElementById("upcoming-list");
+        var currentPerson = state.people.find(function (person) { return person.id === selectedPerson; });
+        var isPet = currentPerson && currentPerson.kind === "pet";
+        document.getElementById("pet-care").hidden = !isPet;
+        if (isPet) renderPetCare();
+        dueList.replaceChildren();
+        upcomingList.replaceChildren();
+        var items = state.items.filter(function (item) { return item.personId === selectedPerson; }).slice().sort(function (a, b) { return dueDate(a).localeCompare(dueDate(b)); });
+        var due = items.filter(function (item) { return item.lastDone !== today && dueDate(item) <= today; });
+        var upcoming = items.filter(function (item) { return item.lastDone === today || dueDate(item) > today; });
+        document.getElementById("due-count").textContent = due.length ? String(due.length) : "";
+        if (!due.length) {
+          var empty = document.createElement("section");
+          empty.className = "card";
+          var p = document.createElement("p");
+          p.className = "empty";
+          p.textContent = items.length ? "今天都处理好了，做得不错。" : "先添加一件需要定期充电或更换的物品。";
+          empty.appendChild(p);
+          dueList.appendChild(empty);
+        } else {
+          due.forEach(function (item) { dueList.appendChild(makeTaskRow(item, true)); });
+        }
+        if (!upcoming.length) {
+          var p = document.createElement("p");
+          p.className = "empty";
+          p.textContent = "添加周期事项后，会显示在这里。";
+          upcomingList.appendChild(p);
+        } else {
+          upcoming.slice(0, 8).forEach(function (item) { upcomingList.appendChild(makeTaskRow(item, false)); });
+        }
+        var records = state.measurements.filter(function (entry) { return entry.personId === selectedPerson && entry.kind === "weight"; }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+        var preview = document.getElementById("weight-preview");
+        preview.replaceChildren();
+        var left = document.createElement("div");
+        var title = document.createElement("strong");
+        title.textContent = isPet ? personName(selectedPerson) + "的体重" : "体重";
+        var sub = document.createElement("p");
+        sub.textContent = records.length ? records[0].date : "还没有记录";
+        left.append(title, sub);
+        preview.appendChild(left);
+        var right = document.createElement("div");
+        right.className = "measure-value";
+        right.textContent = records.length ? records[0].value + " kg" : "—";
+        preview.appendChild(right);
+        document.querySelector("#page-weight h2").textContent = isPet ? "记录宠物体重" : "记下今天的体重";
+      }
+
+      function renderPetCare() {
+        var records = state.petLogs.filter(function (entry) {
+          return entry.personId === selectedPerson && entry.date === today;
+        });
+        var foodTotal = records.filter(function (entry) { return entry.kind === "food"; }).reduce(function (sum, entry) { return sum + entry.amount; }, 0);
+        var waterTotal = records.filter(function (entry) { return entry.kind === "water"; }).reduce(function (sum, entry) { return sum + entry.amount; }, 0);
+        document.getElementById("food-total").textContent = foodTotal.toLocaleString("zh-CN") + " g";
+        document.getElementById("water-total").textContent = waterTotal.toLocaleString("zh-CN") + " ml";
+
+        var list = document.getElementById("pet-log-list");
+        list.replaceChildren();
+        if (!records.length) {
+          var empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = "今天还没有饮食或饮水记录。";
+          list.appendChild(empty);
+          return;
+        }
+        records.slice().sort(function (a, b) { return b.recordedAt.localeCompare(a.recordedAt); }).forEach(function (entry) {
+          var row = document.createElement("div");
+          row.className = "record";
+          var detail = document.createElement("div");
+          detail.textContent = entry.kind === "food" ? "食物" : "饮水";
+          var time = document.createElement("small");
+          time.textContent = new Date(entry.recordedAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+          detail.appendChild(time);
+          var value = document.createElement("strong");
+          value.textContent = entry.amount.toLocaleString("zh-CN") + " " + entry.unit;
+          var remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "quiet";
+          remove.textContent = "×";
+          remove.setAttribute("aria-label", "删除这条" + (entry.kind === "food" ? "食物" : "饮水") + "记录");
+          remove.addEventListener("click", function () { removePetLog(entry); });
+          row.append(detail, value, remove);
+          list.appendChild(row);
+        });
+      }
+
+      function addPetLog(kind, rawValue) {
+        var amount = Number(rawValue);
+        if (!Number.isFinite(amount) || amount <= 0) {
+          showNotice("请输入大于 0 的数量。");
+          return;
+        }
+        var now = new Date();
+        var entry = {
+          id: uid(),
+          personId: selectedPerson,
+          kind: kind,
+          amount: amount,
+          unit: kind === "food" ? "g" : "ml",
+          date: today,
+          recordedAt: now.toISOString()
+        };
+        state.petLogs.push(entry);
+        render();
+        persist("life_pet_logs", {
+          id: entry.id,
+          person_id: entry.personId,
+          kind: entry.kind,
+          amount: entry.amount,
+          unit: entry.unit,
+          recorded_on: entry.date,
+          recorded_at: entry.recordedAt
+        });
+      }
+
+      async function removePetLog(entry) {
+        if (!window.confirm("要删除这条记录吗？")) return;
+        state.petLogs = state.petLogs.filter(function (item) { return item.id !== entry.id; });
+        render();
+        saveCurrentState();
+        await removeRemote("life_pet_logs", entry.id);
+      }
+
+      function renderMeasurements(kind) {
+        var isWeight = kind === "weight";
+        var list = document.getElementById(kind + "-records");
+        var records = state.measurements.filter(function (entry) {
+          return entry.kind === kind && (kind === "height"
+            ? heightPersonFilter === "family" || entry.personId === heightPersonFilter
+            : entry.personId === selectedPerson);
+        }).sort(function (a, b) {
+          return b.date.localeCompare(a.date) || String(b.recordedAt || "").localeCompare(String(a.recordedAt || ""));
+        });
+        document.getElementById(kind + "-count").textContent = records.length + " 条";
+        if (kind === "height") {
+          renderHeightMarkers(records);
+          renderHeightLegend(records);
+        }
+        list.replaceChildren();
+        if (!records.length) {
+          var empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = isWeight ? "还没有体重记录，写下第一笔吧。" : "这个范围还没有身高记录。";
+          list.appendChild(empty);
+          return;
+        }
+        records.forEach(function (record) {
+          var row = document.createElement("div");
+          row.className = "record";
+          var date = document.createElement("div");
+          if (kind === "height") {
+            date.className = "height-record-date";
+            var dot = document.createElement("span");
+            dot.className = "height-record-color";
+            dot.style.backgroundColor = personColor(record.personId);
+            date.appendChild(dot);
+          }
+          var dateLabel = document.createElement("span");
+          dateLabel.textContent = record.date;
+          var who = document.createElement("small");
+          who.textContent = personName(record.personId);
+          var dateInfo = document.createElement("div");
+          dateInfo.append(dateLabel, who);
+          date.appendChild(dateInfo);
+          var value = document.createElement("strong");
+          value.textContent = record.value + " " + record.unit;
+          row.append(date, value);
+          list.appendChild(row);
+        });
+      }
+
+      function renderHeightFilter() {
+        var select = document.getElementById("height-person-filter");
+        select.replaceChildren();
+        var familyOption = document.createElement("option");
+        familyOption.value = "family";
+        familyOption.textContent = "家庭（所有成员）";
+        select.appendChild(familyOption);
+        state.people.forEach(function (person) {
+          var option = document.createElement("option");
+          option.value = person.id;
+          option.textContent = (person.kind === "pet" ? "🐾 " : "") + person.name;
+          select.appendChild(option);
+        });
+        if (heightPersonFilter !== "family" && !state.people.some(function (person) { return person.id === heightPersonFilter; })) {
+          heightPersonFilter = selectedPerson;
+        }
+        select.value = heightPersonFilter;
+        var familyView = heightPersonFilter === "family";
+        document.getElementById("family-height-board").hidden = !familyView;
+        document.getElementById("height-person-simulator").hidden = familyView;
+        document.getElementById("height-form").hidden = familyView;
+        document.getElementById("height-record-owner").textContent = familyView
+          ? "家庭视图仅供查看；切换到个人后即可为该成员新增身高记录。"
+          : "新增记录归属：" + personName(selectedPerson);
+      }
+
+      function latestHeightForPerson(personId) {
+        return state.measurements.filter(function (entry) {
+          return entry.personId === personId && entry.kind === "height";
+        }).sort(function (a, b) {
+          return b.date.localeCompare(a.date) || String(b.recordedAt || "").localeCompare(String(a.recordedAt || ""));
+        })[0];
+      }
+
+      function renderFamilyHeightBoard() {
+        var svg = document.getElementById("family-height-chart");
+        var svgNS = "http://www.w3.org/2000/svg";
+        var members = state.people.map(function (person) {
+          var record = latestHeightForPerson(person.id);
+          var height = record ? Number(record.value) * (record.unit === "in" ? 2.54 : 1) : null;
+          return { person: person, record: record, height: Number.isFinite(height) ? height : null };
+        }).sort(function (a, b) {
+          if (a.height === null) return b.height === null ? a.person.name.localeCompare(b.person.name) : 1;
+          if (b.height === null) return -1;
+          return b.height - a.height || a.person.name.localeCompare(b.person.name);
+        });
+        var maxHeight = members.reduce(function (max, member) { return Math.max(max, member.height || 0); }, 0);
+        var axisMax = Math.max(200, Math.ceil(maxHeight / 20) * 20);
+        var columnWidth = Math.max(110, members.reduce(function (max, member) {
+          return Math.max(max, member.person.name.length * 9 + 30);
+        }, 0));
+        var width = Math.max(360, 58 + members.length * columnWidth, svg.parentElement.clientWidth);
+        columnWidth = Math.max(columnWidth, (width - 58) / Math.max(1, members.length));
+        width = Math.max(width, 58 + members.length * columnWidth);
+        var top = 72;
+        var baseline = 470;
+        var plotHeight = baseline - top;
+        var scale = plotHeight / axisMax;
+        svg.setAttribute("viewBox", "0 0 " + width + " 510");
+        svg.setAttribute("width", String(width));
+        svg.setAttribute("height", "510");
+        svg.setAttribute("aria-label", "家庭成员最近身高对比图，从高到矮排列");
+        svg.replaceChildren();
+
+        var addShape = function (name, attributes, parent) {
+          var shape = document.createElementNS(svgNS, name);
+          Object.keys(attributes).forEach(function (key) { shape.setAttribute(key, String(attributes[key])); });
+          (parent || svg).appendChild(shape);
+          return shape;
+        };
+        var addText = function (text, x, y, attributes) {
+          var label = addShape("text", Object.assign({ x: x, y: y }, attributes || {}));
+          label.textContent = text;
+          return label;
+        };
+
+        for (var centimeters = 0; centimeters <= axisMax; centimeters += 20) {
+          var y = baseline - centimeters * scale;
+          addShape("line", {
+            x1: 44, x2: width - 12, y1: y, y2: y,
+            stroke: centimeters === 0 ? "#c9cec8" : "#e4e6e2",
+            "stroke-width": centimeters === 0 ? 2.5 : 1
+          });
+          addText(String(centimeters), 36, y + 4, {
+            "text-anchor": "end", fill: "#858b85", "font-size": "11"
+          });
+        }
+
+        members.forEach(function (member, index) {
+          var center = 48 + columnWidth * (index + 0.5);
+          var color = personColor(member.person.id);
+          if (member.height === null) {
+            addText(member.person.name, center, baseline - 106, {
+              "text-anchor": "middle", fill: "#252a26", "font-size": "14", "font-weight": "700"
+            });
+            addText("暂无身高", center, baseline - 86, {
+              "text-anchor": "middle", fill: "#858b85", "font-size": "12", "font-weight": "600"
+            });
+            if (member.person.kind === "pet") {
+              addText("🐾", center, baseline - 9, { "text-anchor": "middle", "font-size": "26" });
+            } else {
+              var miniScale = 0.36;
+              var miniFigure = addShape("g", {
+                transform: "translate(" + (center - 38 * miniScale) + " " + (baseline - 65) + ") scale(" + miniScale + ")",
+                fill: color
+              });
+              drawHeightAvatar(miniFigure, member.person, color);
+            }
+            return;
+          }
+
+          var figureHeight = member.height * scale;
+          var figureTop = baseline - figureHeight;
+          addText(member.person.name, center, figureTop - 34, {
+            "text-anchor": "middle", fill: "#252a26", "font-size": "14", "font-weight": "700"
+          });
+          addText(member.height.toFixed(1) + " cm", center, figureTop - 14, {
+            "text-anchor": "middle", fill: color, "font-size": "13", "font-weight": "700"
+          });
+          addShape("line", {
+            x1: center - 52, x2: center + 52, y1: figureTop - 7, y2: figureTop - 7,
+            stroke: color, "stroke-width": 2, "stroke-dasharray": "4 4"
+          });
+          if (member.person.kind === "pet") {
+            addText("🐾", center, figureTop + 24, {
+              "text-anchor": "middle", "font-size": "27"
+            });
+            return;
+          }
+
+          var figureScale = figureHeight / 180;
+          var figure = addShape("g", {
+            transform: "translate(" + (center - 38 * figureScale) + " " + figureTop + ") scale(" + figureScale + ")",
+            fill: color
+          });
+          drawHeightAvatar(figure, member.person, color);
+        });
+      }
+
+      function renderPeople() {
+        var list = document.getElementById("people-list");
+        list.replaceChildren();
+        state.people.forEach(function (person) {
+          var row = document.createElement("div");
+          row.className = "person-row" + (person.id === selectedPerson ? " selected" : "");
+          var avatar = document.createElement("span");
+          avatar.className = "avatar";
+          avatar.textContent = person.kind === "pet" ? "🐾" : person.name.charAt(0) || "我";
+          var name = document.createElement("strong");
+          name.textContent = person.name;
+          var kind = document.createElement("small");
+          kind.className = "person-kind";
+          kind.textContent = person.kind === "pet" ? "宠物" : "家人";
+          row.append(avatar, name, kind);
+          list.appendChild(row);
+        });
+      }
+
+      function render() {
+        buildPersonSelect();
+        renderHome();
+        renderMeasurements("weight");
+        renderHeightFilter();
+        renderFamilyHeightBoard();
+        renderPersonalHeightFigure();
+        renderMeasurements("height");
+        renderPeople();
+        if (currentTab === "height") syncHeightToSelectedPerson();
+      }
+
+      function renderPersonalHeightFigure() {
+        var person = state.people.find(function (item) { return item.id === selectedPerson; });
+        var figure = document.getElementById("height-person");
+        figure.replaceChildren();
+        drawHeightAvatar(figure, person, personColor(selectedPerson));
+        updateHeightVisualization(document.getElementById("height-value").value);
+      }
+
+      function syncHeightToSelectedPerson() {
+        var latest = latestHeightForPerson(selectedPerson);
+        if (latest) {
+          var centimeters = Number(latest.value) * (latest.unit === "in" ? 2.54 : 1);
+          document.getElementById("height-value").value = centimeters.toFixed(1);
+          document.getElementById("height-slider").value = String(centimeters);
+        } else {
+          document.getElementById("height-value").value = "170";
+          document.getElementById("height-slider").value = "170";
+        }
+        updateHeightVisualization(document.getElementById("height-value").value);
+      }
+
+      function setTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll(".page").forEach(function (page) { page.classList.toggle("active", page.id === "page-" + tab); });
+        document.querySelectorAll(".tab").forEach(function (button) { button.classList.toggle("active", button.dataset.tab === tab); });
+        document.getElementById("page-title").textContent = { today: "日常", weight: "体重", height: "身高", me: "我的" }[tab] || "日常";
+        if (tab === "height") syncHeightToSelectedPerson();
+      }
+
+      function openItemDialog(prefill) {
+        var form = document.getElementById("item-form");
+        form.reset();
+        document.getElementById("item-interval").value = prefill ? prefill.interval : 1;
+        document.getElementById("item-unit").value = prefill ? prefill.unit : "days";
+        document.getElementById("item-action").value = prefill ? prefill.action : "charge";
+        document.getElementById("item-title").value = prefill ? prefill.title : "";
+        var iconSelect = document.getElementById("item-icon");
+        var knownIcon = prefill && Array.from(iconSelect.options).some(function (option) { return option.value === prefill.icon; });
+        iconSelect.value = prefill ? (knownIcon ? prefill.icon : "custom") : "📦";
+        document.getElementById("custom-icon").value = prefill && !knownIcon ? prefill.icon : "";
+        updateCustomIconField();
+        document.getElementById("item-last-done").value = prefill && prefill.lastDone ? prefill.lastDone : today;
+        document.getElementById("item-dialog").showModal();
+      }
+
+      async function persist(table, row) {
+        if (!cloud || !sessionUser || !familyId) {
+          saveLocal();
+          return;
+        }
+        saveCloudCache();
+        var data = Object.assign({}, row, { family_id: familyId });
+        var result = await cloud.from(table).upsert(data);
+        if (result.error) {
+          showNotice("本地已保存，但云同步失败：" + result.error.message);
+          return;
+        }
+        setStatus("已连接云端，正在同步当前家庭。", false);
+      }
+
+      async function removeRemote(table, id) {
+        if (!cloud || !sessionUser || !familyId) return;
+        var result = await cloud.from(table).delete().eq("id", id).eq("family_id", familyId);
+        if (result.error) showNotice("云端删除失败：" + result.error.message);
+      }
+
+      async function markDone(item) {
+        item.lastDone = today;
+        render();
+        await persist("life_items", {
+          id: item.id, person_id: item.personId, title: item.title, action: item.action, icon: item.icon,
+          interval_count: item.interval, interval_unit: item.unit, last_done: item.lastDone
+        });
+      }
+
+      async function removeItem(item) {
+        if (!window.confirm("要删除“" + item.title + "”吗？")) return;
+        state.items = state.items.filter(function (entry) { return entry.id !== item.id; });
+        render();
+        saveCurrentState();
+        await removeRemote("life_items", item.id);
+      }
+
+      function addItem(title, action, interval, unit, lastDone, icon) {
+        var item = { id: uid(), personId: selectedPerson, title: title, action: action, interval: interval, unit: unit, lastDone: lastDone, icon: icon || "📦" };
+        state.items.push(item);
+        render();
+        persist("life_items", {
+          id: item.id, person_id: item.personId, title: item.title, action: item.action, icon: item.icon,
+          interval_count: item.interval, interval_unit: item.unit, last_done: item.lastDone
+        });
+      }
+
+      function addMeasurement(kind, rawValue) {
+        var value = Number(rawValue);
+        if (!Number.isFinite(value) || value <= 0) {
+          showNotice("请输入有效的数值。");
+          return;
+        }
+        var record = { id: uid(), personId: selectedPerson, kind: kind, value: value, unit: kind === "weight" ? "kg" : "cm", date: today, recordedAt: new Date().toISOString() };
+        state.measurements.push(record);
+        render();
+        persist("life_measurements", {
+          id: record.id, person_id: record.personId, kind: record.kind,
+          value: record.value, unit: record.unit, measured_on: record.date, created_at: record.recordedAt
+        });
+      }
+
+      function updateCustomIconField() {
+        var custom = document.getElementById("item-icon").value === "custom";
+        var field = document.getElementById("custom-icon-field");
+        var input = document.getElementById("custom-icon");
+        field.hidden = !custom;
+        input.required = custom;
+      }
+
+      async function uploadLocalState() {
+        var people = state.people.map(function (person) {
+          return { id: person.id, family_id: familyId, name: person.name, kind: person.kind || "human" };
+        });
+        var items = state.items.map(function (item) {
+          return {
+            id: item.id, family_id: familyId, person_id: item.personId, title: item.title,
+            action: item.action, icon: item.icon || "📦", interval_count: item.interval, interval_unit: item.unit, last_done: item.lastDone
+          };
+        });
+        var measurements = state.measurements.map(function (entry) {
+          return {
+            id: entry.id, family_id: familyId, person_id: entry.personId, kind: entry.kind,
+            value: entry.value, unit: entry.unit, measured_on: entry.date, created_at: entry.recordedAt
+          };
+        });
+        var petLogs = state.petLogs.map(function (entry) {
+          return {
+            id: entry.id, family_id: familyId, person_id: entry.personId, kind: entry.kind,
+            amount: entry.amount, unit: entry.unit, recorded_on: entry.date, recorded_at: entry.recordedAt
+          };
+        });
+        for (var pair of [["life_people", people], ["life_items", items], ["life_measurements", measurements], ["life_pet_logs", petLogs]]) {
+          if (!pair[1].length) continue;
+          var result = await cloud.from(pair[0]).upsert(pair[1]);
+          if (result.error) throw result.error;
+        }
+      }
+
+      document.querySelectorAll("[data-tab]").forEach(function (button) {
+        button.addEventListener("click", function () { setTab(button.dataset.tab); });
+      });
+      document.getElementById("person-select").addEventListener("change", function (event) {
+        selectedPerson = event.target.value;
+        if (heightPersonFilter !== "family") heightPersonFilter = selectedPerson;
+        render();
+      });
+      document.getElementById("height-person-filter").addEventListener("change", function (event) {
+        heightPersonFilter = event.target.value;
+        if (heightPersonFilter !== "family") selectedPerson = heightPersonFilter;
+        render();
+      });
+      document.getElementById("open-add").addEventListener("click", function () { openItemDialog(); });
+      document.querySelectorAll("[data-open-add]").forEach(function (button) { button.addEventListener("click", function () { openItemDialog(); }); });
+      document.querySelectorAll("[data-close-dialog]").forEach(function (button) { button.addEventListener("click", function () { button.closest("dialog").close(); }); });
+      document.querySelectorAll("[data-quick]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var data = button.dataset.quick.split("|");
+          addItem(data[0], data[1], Number(data[2]), data[3], addDays(today, -1), data[4]);
+          showNotice("已添加：" + data[0]);
+        });
+      });
+      document.querySelectorAll("[data-tab='weight']").forEach(function (button) {
+        button.addEventListener("click", function () { setTab("weight"); });
+      });
+      document.getElementById("item-icon").addEventListener("change", updateCustomIconField);
+
+      document.getElementById("item-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var title = document.getElementById("item-title").value.trim();
+        var interval = Number(document.getElementById("item-interval").value);
+        if (!title || !Number.isInteger(interval) || interval < 1) {
+          showNotice("请填写事项名称和有效周期。");
+          return;
+        }
+        var icon = document.getElementById("item-icon").value;
+        if (icon === "custom") icon = document.getElementById("custom-icon").value.trim();
+        if (!icon) {
+          showNotice("请选择或输入一个图标。");
+          return;
+        }
+        addItem(title, document.getElementById("item-action").value, interval, document.getElementById("item-unit").value, document.getElementById("item-last-done").value || today, icon);
+        document.getElementById("item-dialog").close();
+      });
+      document.getElementById("weight-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        addMeasurement("weight", document.getElementById("weight-value").value);
+        event.target.reset();
+      });
+      document.getElementById("height-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        addMeasurement("height", document.getElementById("height-value").value);
+      });
+      document.getElementById("height-slider").addEventListener("input", function (event) {
+        var input = document.getElementById("height-value");
+        input.value = event.target.value;
+        updateHeightVisualization(event.target.value);
+      });
+      document.getElementById("height-value").addEventListener("input", function (event) {
+        var value = Number(event.target.value);
+        if (event.target.value && Number.isFinite(value) && value >= 50 && value <= 240) {
+          document.getElementById("height-slider").value = String(value);
+          updateHeightVisualization(value);
+        }
+      });
+      document.getElementById("food-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        addPetLog("food", document.getElementById("food-amount").value);
+        event.target.reset();
+      });
+      document.getElementById("water-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        addPetLog("water", document.getElementById("water-amount").value);
+        event.target.reset();
+      });
+      document.getElementById("add-person").addEventListener("click", function () {
+        document.getElementById("person-form").reset();
+        document.getElementById("person-dialog").showModal();
+      });
+      document.getElementById("person-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var name = document.getElementById("person-name").value.trim();
+        if (!name) return;
+        var person = { id: uid(), name: name, kind: document.getElementById("person-kind").value };
+        state.people.push(person);
+        selectedPerson = person.id;
+        heightPersonFilter = person.id;
+        render();
+        document.getElementById("person-dialog").close();
+        persist("life_people", { id: person.id, name: person.name, kind: person.kind });
+      });
+
+      async function loadFamilyData() {
+        if (!cloud || !sessionUser || !familyId || remoteLoading) return;
+        remoteLoading = true;
+        setStatus("正在读取家庭云端数据…", false);
+        try {
+          var results = await Promise.all([
+            cloud.from("life_people").select("id,name,kind").eq("family_id", familyId),
+            cloud.from("life_items").select("id,person_id,title,action,icon,interval_count,interval_unit,last_done").eq("family_id", familyId),
+            cloud.from("life_measurements").select("id,person_id,kind,value,unit,measured_on,created_at").eq("family_id", familyId).order("created_at", { ascending: false }),
+            cloud.from("life_pet_logs").select("id,person_id,kind,amount,unit,recorded_on,recorded_at").eq("family_id", familyId)
+          ]);
+          results.forEach(function (result) { if (result.error) throw result.error; });
+          state = {
+            schemaVersion: 5,
+            people: results[0].data.map(function (row) { return { id: row.id, name: row.name, kind: row.kind || "human" }; }),
+            items: results[1].data.map(function (row) { return { id: row.id, personId: row.person_id, title: row.title, action: row.action, icon: row.icon, interval: row.interval_count, unit: row.interval_unit, lastDone: row.last_done }; }),
+            measurements: results[2].data.map(function (row) { return { id: row.id, personId: row.person_id, kind: row.kind, value: Number(row.value), unit: row.unit, date: row.measured_on, recordedAt: row.created_at }; }),
+            petLogs: results[3].data.map(function (row) {
+              return {
+                id: row.id, personId: row.person_id, kind: row.kind, amount: Number(row.amount),
+                unit: row.unit, date: row.recorded_on, recordedAt: row.recorded_at
+              };
+            })
+          };
+          if (!state.people.length) throw new Error("这个家庭还没有成员资料。");
+          if (!state.people.some(function (person) { return person.id === selectedPerson; })) selectedPerson = state.people[0].id;
+          saveCloudCache();
+          render();
+          setStatus("已连接云端 · 当前家庭数据已同步。", false);
+          document.getElementById("make-invite").hidden = false;
+          subscribeToFamily();
+        } catch (error) {
+          setStatus("云端读取失败：" + error.message, true);
+        } finally {
+          remoteLoading = false;
+        }
+      }
+
+      function subscribeToFamily() {
+        if (!cloud || !familyId) return;
+        if (realtimeChannel) cloud.removeChannel(realtimeChannel);
+        var channel = cloud.channel("life-family-" + familyId);
+        ["life_people", "life_items", "life_measurements", "life_pet_logs"].forEach(function (table) {
+          channel.on("postgres_changes", {
+            event: "*",
+            schema: "public",
+            table: table,
+            filter: "family_id=eq." + familyId
+          }, function () { loadFamilyData(); });
+        });
+        realtimeChannel = channel.subscribe(function (status) {
+          if (status === "CHANNEL_ERROR") setStatus("云端实时连接失败；刷新页面可重新读取数据。", true);
+        });
+      }
+
+      async function handleSession(session) {
+        sessionUser = session ? session.user : null;
+        var actions = document.getElementById("family-actions");
+        if (!sessionUser) {
+          actions.hidden = true;
+          setStatus("项目已连接，请用邮箱登录以启用家庭同步。", false);
+          return;
+        }
+        actions.hidden = false;
+        if (pendingInvite && !familyId) {
+          if (joiningInvite) return;
+          joiningInvite = true;
+          try {
+            var joined = await cloud.rpc("life_join_family", { p_token: pendingInvite });
+            if (joined.error) throw joined.error;
+            familyId = joined.data;
+            config.familyId = familyId;
+            delete config.pendingInvite;
+            pendingInvite = "";
+            window.localStorage.setItem(cloudKey, JSON.stringify(config));
+            await loadFamilyData();
+          } catch (error) {
+            setStatus("无法通过邀请加入家庭：" + error.message, true);
+          } finally {
+            joiningInvite = false;
+          }
+        } else if (familyId) {
+          await loadFamilyData();
+        } else {
+          setStatus("已登录。请创建家庭，或使用邀请代码加入。", false);
+        }
+      }
+
+      async function connectConfiguredProject() {
+        if (!config.url || !config.key) return;
+        if (!window.supabase || !window.supabase.createClient) {
+          setStatus("Supabase 客户端加载失败，请检查网络后刷新页面。", true);
+          return;
+        }
+        try {
+          cloud = window.supabase.createClient(config.url, config.key);
+          document.getElementById("auth-area").hidden = false;
+          cloud.auth.onAuthStateChange(function (_event, session) { handleSession(session); });
+          var result = await cloud.auth.getSession();
+          if (result.error) throw result.error;
+          await handleSession(result.data.session);
+          document.getElementById("make-invite").hidden = !familyId;
+        } catch (error) {
+          setStatus("无法连接 Supabase：" + error.message, true);
+        }
+      }
+
+      document.getElementById("cloud-config-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var url = document.getElementById("supabase-url").value.trim().replace(/\/+$/, "");
+        var key = document.getElementById("supabase-key").value.trim();
+        if (!/^https:\/\/[^/]+$/.test(url) || !key) {
+          showNotice("请填写有效的 Supabase URL 和公开 anon key。");
+          return;
+        }
+        config.url = url;
+        config.key = key;
+        try { window.localStorage.setItem(cloudKey, JSON.stringify(config)); }
+        catch (error) { showNotice("无法保存云端配置，请检查浏览器存储设置。"); return; }
+        await connectConfiguredProject();
+      });
+
+      document.getElementById("auth-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!cloud) return;
+        try {
+          var email = document.getElementById("auth-email").value.trim();
+          var result = await cloud.auth.signInWithOtp({ email: email, options: { emailRedirectTo: window.location.href.split("#")[0] } });
+          if (result.error) throw result.error;
+          showNotice("登录链接已发送到 " + email);
+        } catch (error) {
+          showNotice("登录失败：" + error.message);
+        }
+      });
+
+      document.getElementById("create-family").addEventListener("click", async function () {
+        if (!cloud || !sessionUser) return;
+        var name = window.prompt("给家庭起个名字：", "我的家庭");
+        if (!name) return;
+        try {
+          var result = await cloud.rpc("life_create_family", { p_name: name });
+          if (result.error) throw result.error;
+          familyId = result.data;
+          config.familyId = familyId;
+          window.localStorage.setItem(cloudKey, JSON.stringify(config));
+          await uploadLocalState();
+          await loadFamilyData();
+        } catch (error) { showNotice("创建家庭失败：" + error.message); }
+      });
+
+      document.getElementById("join-family").addEventListener("click", async function () {
+        if (!cloud || !sessionUser) return;
+        var token = window.prompt("粘贴家庭邀请代码：");
+        if (!token) return;
+        try {
+          var code = token.trim().split("#join=").pop();
+          var result = await cloud.rpc("life_join_family", { p_token: code });
+          if (result.error) throw result.error;
+          familyId = result.data;
+          config.familyId = familyId;
+          window.localStorage.setItem(cloudKey, JSON.stringify(config));
+          await loadFamilyData();
+        } catch (error) { showNotice("加入家庭失败：" + error.message); }
+      });
+
+      document.getElementById("make-invite").addEventListener("click", async function () {
+        if (!cloud || !familyId) return;
+        try {
+          var result = await cloud.rpc("life_create_invite", { p_family_id: familyId });
+          if (result.error) throw result.error;
+          var invite = window.location.href.split("#")[0] + "#join=" + result.data;
+          try {
+            await navigator.clipboard.writeText(invite);
+            showNotice("家庭邀请链接已复制，可分享给家人。");
+          } catch (error) {
+            window.prompt("复制此邀请代码给家人：", invite);
+          }
+        } catch (error) { showNotice("生成邀请失败：" + error.message); }
+      });
+
+      document.getElementById("sign-out").addEventListener("click", async function () {
+        if (!cloud) return;
+        var result = await cloud.auth.signOut();
+        if (result.error) showNotice("退出登录失败：" + result.error.message);
+        else {
+          familyId = "";
+          config.familyId = "";
+          window.localStorage.setItem(cloudKey, JSON.stringify(config));
+          state = readJson(stateKey, initialState());
+          selectedPerson = state.people[0] ? state.people[0].id : "";
+          render();
+          setStatus("已退出登录。当前浏览器仍保留本地副本。", true);
+        }
+      });
+
+      document.getElementById("supabase-url").value = config.url || "";
+      document.getElementById("supabase-key").value = config.key || "";
+      displayDate();
+      renderHeightRuler();
+      updateHeightVisualization(document.getElementById("height-value").value);
+      saveLocal();
+      render();
+      if (window.location.hash.indexOf("#join=") === 0) {
+        pendingInvite = decodeURIComponent(window.location.hash.slice(6));
+        config.pendingInvite = pendingInvite;
+        window.localStorage.setItem(cloudKey, JSON.stringify(config));
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        showNotice("检测到家庭邀请，登录后会自动加入。");
+      }
+      if (config.url && config.key) connectConfiguredProject();
+    }());
+  </script>
+</body>
+</html>
