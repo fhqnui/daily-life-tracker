@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f4ef">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="日常清单">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="512x512" href="./app-icon-512.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <title>日常清单</title>
   <style>
     :root {
@@ -296,7 +301,7 @@
           </div>
         </div>
       </section>
-      <p class="tiny">本地模式数据仅在这台设备的浏览器中。云端连接后，家庭成员、周期事项和测量记录会同步到同一家庭。</p>
+      <p class="tiny">本地数据只保存在这台设备。离线使用：请在 Safari 中添加到主屏幕，首次需联网打开一次，等“离线缓存已就绪”提示后即可离线打开。云端连接后，家庭成员、周期事项和测量记录会同步到同一家庭。</p>
     </section>
 
     <nav class="tabs" aria-label="主要页面">
@@ -330,7 +335,6 @@
   </dialog>
 
   <div class="notice" id="notice" role="status" hidden></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <script>
     (function () {
       "use strict";
@@ -369,6 +373,7 @@
       var pendingInvite = config.pendingInvite || "";
       var realtimeChannel = null;
       var noticeTimer;
+      var supabaseClientLoading = null;
 
       function dateKey(date) {
         return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
@@ -666,6 +671,20 @@
         var node = document.getElementById("cloud-status");
         node.textContent = message;
         node.classList.toggle("warning", !!warning);
+      }
+
+      function registerOfflineApp() {
+        if (!window.isSecureContext || !("serviceWorker" in navigator)) return;
+        navigator.serviceWorker.register("./service-worker.js").then(function (registration) {
+          var worker = registration.installing || registration.waiting || registration.active;
+          if (!worker || worker.state === "activated") return;
+          worker.addEventListener("statechange", function () {
+            if (worker.state === "activated") showNotice("离线缓存已就绪，请将此页添加到主屏幕。");
+            else if (worker.state === "redundant") showNotice("离线缓存安装失败，请保持联网后刷新重试。");
+          });
+        }).catch(function (error) {
+          showNotice("离线缓存注册失败：" + error.message);
+        });
       }
 
       function displayDate() {
@@ -1410,10 +1429,35 @@
         }
       }
 
+      function loadSupabaseClient() {
+        if (window.supabase && window.supabase.createClient) return Promise.resolve();
+        if (!supabaseClientLoading) {
+          supabaseClientLoading = new Promise(function (resolve, reject) {
+            var script = document.createElement("script");
+            script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js";
+            script.onload = function () {
+              if (window.supabase && window.supabase.createClient) resolve();
+              else {
+                supabaseClientLoading = null;
+                reject(new Error("Supabase 客户端脚本未提供预期接口。"));
+              }
+            };
+            script.onerror = function () {
+              supabaseClientLoading = null;
+              reject(new Error("无法加载 Supabase 客户端脚本。"));
+            };
+            document.head.appendChild(script);
+          });
+        }
+        return supabaseClientLoading;
+      }
+
       async function connectConfiguredProject() {
         if (!config.url || !config.key) return;
-        if (!window.supabase || !window.supabase.createClient) {
-          setStatus("Supabase 客户端加载失败，请检查网络后刷新页面。", true);
+        try {
+          await loadSupabaseClient();
+        } catch (error) {
+          setStatus("Supabase 客户端加载失败：" + error.message, true);
           return;
         }
         try {
@@ -1520,6 +1564,7 @@
       document.getElementById("supabase-url").value = config.url || "";
       document.getElementById("supabase-key").value = config.key || "";
       displayDate();
+      registerOfflineApp();
       renderHeightRuler();
       updateHeightVisualization(document.getElementById("height-value").value);
       saveLocal();

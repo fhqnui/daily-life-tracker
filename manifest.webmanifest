@@ -1,0 +1,24 @@
+{
+  "id": "./daily-life-tracker.html",
+  "name": "家庭日常生活追踪",
+  "short_name": "日常清单",
+  "description": "记录家庭日常事项、身高、体重和宠物生活。",
+  "start_url": "./daily-life-tracker.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f4ef",
+  "theme_color": "#f5f4ef",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
