@@ -54,6 +54,8 @@
     .page { display: none; }
     .page.active { display: block; }
     .section-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 27px 4px 11px; color: #545a53; font-size: .9rem; font-weight: 700; }
+    .section-actions { display: flex; align-items: center; gap: 7px; }
+    .category-filter { max-width: 128px; height: 35px; padding: 0 9px; border: 1px solid var(--line); border-radius: 10px; color: #555d55; background: var(--paper); font-size: .78rem; font-weight: 600; }
     .card { border: 1px solid rgba(226, 225, 216, .9); border-radius: 19px; background: rgba(255,255,252,.93); box-shadow: 0 12px 34px rgba(48,56,44,.045); }
     .card-pad { padding: 19px 20px; }
     .task-list { display: grid; gap: 10px; }
@@ -64,6 +66,22 @@
     .task-copy strong, .task-copy span { display: block; overflow-wrap: anywhere; }
     .task-copy strong { font-size: .94rem; }
     .task-copy span { margin-top: 5px; color: var(--muted); font-size: .79rem; }
+    .task-board { overflow: hidden; }
+    .task-board-list { gap: 0; }
+    .task-board-list .task-row { display: grid; grid-template-columns: 50px minmax(0, 1fr) max-content; grid-template-rows: auto auto; gap: 0 14px; min-height: 97px; padding: 16px 19px; border: 0; border-bottom: 1px solid #e8e9e7; border-radius: 0; background: #fff; }
+    .task-board-list .task-row:last-child { border-bottom: 0; }
+    .task-board-list .task-row:hover { background: #fcfdfc; }
+    .task-board-list .task-icon { grid-column: 1; grid-row: 1 / 3; align-self: center; width: 50px; height: 50px; border-radius: 17px; color: #242824; background: #f0f3f1; font-size: 1.35rem; }
+    .task-board-list .task-copy { grid-column: 2; grid-row: 1; align-self: end; }
+    .task-board-list .task-copy strong { font-size: 1rem; font-weight: 750; }
+    .task-board-list .task-copy span { margin-top: 5px; color: #637079; font-size: .86rem; }
+    .task-state { grid-column: 3; grid-row: 1; align-self: center; justify-self: end; padding: 5px 11px; border-radius: 11px; color: #287c68; background: #eaf3ef; font-size: .78rem; font-weight: 750; white-space: nowrap; }
+    .task-state.is-due { color: #8a641c; background: #f8f0df; }
+    .task-state.is-overdue { color: #a24537; background: #fbe8e4; }
+    .task-progress { grid-column: 2 / 4; grid-row: 2; width: 100%; height: 4px; margin-top: 12px; overflow: hidden; border-radius: 999px; background: #ecefeb; }
+    .task-progress span { display: block; height: 100%; border-radius: inherit; background: #cad9d1; transition: width .2s ease; }
+    .today-empty { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 17px 22px; color: #637079; font-size: .96rem; }
+    .today-empty-icon { display: grid; flex: 0 0 22px; width: 22px; height: 22px; place-items: center; border: 2px solid #309577; border-radius: 50%; color: #309577; font-size: .8rem; font-weight: 800; line-height: 1; }
     .primary { min-height: 41px; padding: 0 14px; color: #fff; background: var(--green); font-size: .84rem; font-weight: 700; white-space: nowrap; }
     .primary:hover { background: #2d5942; }
     .secondary { min-height: 40px; padding: 0 13px; border: 1px solid var(--line); color: #364039; background: #fff; font-size: .86rem; font-weight: 650; }
@@ -78,6 +96,19 @@
     .measure-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .measure-preview p { margin: 7px 0 0; color: var(--muted); font-size: .88rem; }
     .measure-value { margin: 10px 0 0; font-family: Georgia, serif; font-size: 2rem; letter-spacing: -.04em; }
+    .weight-chart-card { margin: 18px 0 20px; padding: 15px 12px 12px; border: 1px solid #e8e7df; border-radius: 16px; background: linear-gradient(145deg, #fffefa, #f8f7f0); }
+    .weight-chart-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 5px; }
+    .weight-chart-heading strong { color: #394b3e; font-size: .9rem; }
+    .weight-chart-heading span { color: var(--muted); font-size: .75rem; }
+    .weight-chart-svg { display: block; width: 100%; height: auto; margin-top: 5px; overflow: visible; }
+    .weight-chart-grid { stroke: #e8e9e1; stroke-width: 1; }
+    .weight-chart-axis { fill: #858b83; font-size: 10px; }
+    .weight-chart-line { fill: none; stroke: #629579; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+    .weight-chart-point { fill: #fffefa; stroke: #629579; stroke-width: 2; }
+    .weight-chart-point.latest { fill: #f0bf68; stroke: #fffefa; stroke-width: 3; }
+    .weight-chart-walker { transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+    .weight-chart-empty { margin: 4px 5px 2px; padding: 21px 14px; border-radius: 13px; color: #667269; background: #f4f5ef; text-align: center; font-size: .86rem; line-height: 1.55; }
+    .weight-chart-empty[hidden] { display: none; }
     .record-form { display: flex; gap: 9px; margin: 14px 0 18px; }
     .record-form[hidden] { display: none; }
     .record-form input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #e1e2d9; border-radius: 11px; background: white; outline: 0; }
@@ -157,6 +188,7 @@
     .task-record-row { display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 0 15px; border-radius: 16px; background: #fff; }
     .task-record-row span:last-child { color: #87918b; }
     .task-calendar-hint { margin: 13px 3px 0; color: #929b96; font-size: .79rem; line-height: 1.55; }
+    .task-delete-link { margin: 12px 0 0; color: #a24537; }
     .dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .dialog-head button { width: 34px; height: 34px; border: 0; border-radius: 10px; color: #6f766f; background: #f0f1eb; font-size: 1.1rem; }
     .inline-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
@@ -192,21 +224,8 @@
     </header>
 
     <section class="page active" id="page-today">
-      <div class="section-label"><span>今天要处理</span><span class="count" id="due-count"></span></div>
-      <div class="task-list" id="due-list"></div>
-      <div class="section-label"><span>接下来</span><button class="quiet" type="button" data-open-add>＋ 添加</button></div>
-      <div class="card card-pad"><div class="task-list" id="upcoming-list"></div></div>
-      <div class="section-label"><span>快捷添加</span></div>
-      <section class="card quick-card">
-        <p class="hint">点选常用物品，再调整周期也可以</p>
-        <div class="chips">
-          <button class="chip" data-quick="给手机充电|charge|1|days|📱">📱 手机</button>
-          <button class="chip" data-quick="给手表充电|charge|2|days|⌚">⌚ 手表</button>
-          <button class="chip" data-quick="给耳机充电|charge|7|days|🎧">🎧 耳机</button>
-          <button class="chip" data-quick="更换牙刷头|replace|3|months|🪥">🪥 牙刷头</button>
-          <button class="chip" data-quick="更换净水滤芯|replace|3|months|💧">💧 滤芯</button>
-        </div>
-      </section>
+      <div class="section-label"><span>今天要做</span></div>
+      <div class="card task-board"><div class="task-list task-board-list" id="today-list"></div></div>
       <section id="pet-care" hidden>
         <div class="section-label"><span>今天的饮食与饮水</span><span class="count">累计</span></div>
         <section class="card card-pad">
@@ -234,6 +253,19 @@
       </section>
       <div class="section-label"><span>最近体重</span><button class="quiet" type="button" data-tab="weight">查看记录 →</button></div>
       <section class="card card-pad measure-preview" id="weight-preview"></section>
+      <div class="section-label"><span>全部 <span class="count" id="due-count"></span></span><div class="section-actions"><select class="category-filter" id="category-filter" aria-label="按分类筛选"><option value="">全部分类</option></select><button class="quiet" type="button" data-open-add>＋ 添加</button></div></div>
+      <div class="card task-board"><div class="task-list task-board-list" id="due-list"></div></div>
+      <div class="section-label"><span>快捷添加</span></div>
+      <section class="card quick-card">
+        <p class="hint">点选常用物品，再调整周期也可以</p>
+        <div class="chips">
+          <button class="chip" data-quick="给手机充电|charge|1|days|📱">📱 手机</button>
+          <button class="chip" data-quick="给手表充电|charge|2|days|⌚">⌚ 手表</button>
+          <button class="chip" data-quick="给耳机充电|charge|7|days|🎧">🎧 耳机</button>
+          <button class="chip" data-quick="更换牙刷头|replace|3|months|🪥">🪥 牙刷头</button>
+          <button class="chip" data-quick="更换净水滤芯|replace|3|months|💧">💧 滤芯</button>
+        </div>
+      </section>
     </section>
 
     <section class="page" id="page-weight">
@@ -244,6 +276,29 @@
           <input id="weight-value" type="number" min="1" max="1000" step="0.1" placeholder="例如 62.4" aria-label="体重公斤数" required>
           <button class="primary" type="submit">保存</button>
         </form>
+        <section class="weight-chart-card" aria-label="体重追踪图">
+          <div class="weight-chart-heading"><strong>小伙伴的体重旅程 · kg</strong><span id="weight-chart-count"></span></div>
+          <svg class="weight-chart-svg" id="weight-chart" viewBox="0 0 360 205" role="img" aria-labelledby="weight-chart-title weight-chart-description">
+            <title id="weight-chart-title">体重变化和小伙伴的旅程</title>
+            <desc id="weight-chart-description">按时间显示体重记录，小伙伴停在最近一次记录的位置。</desc>
+            <g id="weight-chart-grid"></g>
+            <path class="weight-chart-line" id="weight-chart-line"></path>
+            <g id="weight-chart-points"></g>
+            <g class="weight-chart-walker" id="weight-chart-walker" aria-hidden="true">
+              <ellipse cx="0" cy="0" rx="13" ry="11" fill="#f2c879"></ellipse>
+              <circle cx="-9" cy="-8" r="4.5" fill="#f2c879"></circle>
+              <circle cx="9" cy="-8" r="4.5" fill="#f2c879"></circle>
+              <circle cx="-4.5" cy="-1" r="1.5" fill="#493d33"></circle>
+              <circle cx="4.5" cy="-1" r="1.5" fill="#493d33"></circle>
+              <path d="M-3 4 Q0 6 3 4" fill="none" stroke="#8f5946" stroke-width="1.5" stroke-linecap="round"></path>
+              <path d="M-7 9 L-9 13 M7 9 L9 13" fill="none" stroke="#8f5946" stroke-width="2" stroke-linecap="round"></path>
+              <path d="M14 -10 l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4L10-5l3.4-1.6z" fill="#e9a953"></path>
+            </g>
+            <text class="weight-chart-axis" id="weight-chart-start" x="48" y="195" text-anchor="start"></text>
+            <text class="weight-chart-axis" id="weight-chart-end" x="350" y="195" text-anchor="end"></text>
+          </svg>
+          <p class="weight-chart-empty" id="weight-chart-empty" hidden>记下几次体重，小伙伴就会沿着你的记录曲线出发啦 ✨</p>
+        </section>
         <div class="record-list" id="weight-records"></div>
       </section>
     </section>
@@ -302,6 +357,19 @@
     <section class="page" id="page-me">
       <div class="section-label"><span>成员</span><button class="quiet" id="add-person" type="button">＋ 添加成员</button></div>
       <section class="card card-pad"><div class="people" id="people-list"></div></section>
+      <div class="section-label"><span>数据备份</span></div>
+      <section class="card card-pad">
+        <p class="subhead">导出完整 JSON 备份，或从备份恢复成员、事项和测量记录。恢复会替换当前数据。</p>
+        <div class="inline-actions">
+          <button class="secondary" id="export-backup" type="button">导出备份</button>
+          <button class="secondary" id="import-backup" type="button">从备份恢复</button>
+        </div>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden>
+      </section>
+      <div class="section-label"><span>分类筛选</span></div>
+      <section class="card card-pad">
+        <p class="subhead">添加或编辑事项时可以选择常用分类，也可以创建自定义分类；在“今天”页面用分类菜单筛选。</p>
+      </section>
       <div class="section-label"><span>家庭共享与云同步</span></div>
       <section class="card card-pad">
         <div class="status warning" id="cloud-status">本地保存中。要跨设备共享，请配置 Supabase 后端。</div>
@@ -310,7 +378,7 @@
           <div class="field"><label for="supabase-key">Anon / publishable key</label><input id="supabase-key" type="password" placeholder="sb_publishable_… 或 anon key" autocomplete="off"></div>
           <div class="form-actions"><button class="primary" type="submit">连接项目</button></div>
         </form>
-        <p class="tiny">先创建 Supabase 项目并运行 <a href="./supabase-setup.sql" target="_blank" rel="noreferrer">数据库设置 SQL</a>；旧项目请重新运行以添加图标和宠物记录字段。只填写公开 anon/publishable key，绝不要使用 service_role key。云登录需把此页面部署到 HTTPS 地址，并加入 Supabase Auth 的允许回调地址。</p>
+        <p class="tiny">先创建 Supabase 项目并运行 <a href="./supabase-setup.sql" target="_blank" rel="noreferrer">数据库设置 SQL</a>；旧项目请重新运行以添加图标、宠物记录、分类和提醒时间字段。只填写公开 anon/publishable key，绝不要使用 service_role key。云登录需把此页面部署到 HTTPS 地址，并加入 Supabase Auth 的允许回调地址。</p>
         <div id="auth-area" hidden>
           <form id="auth-form">
             <div class="field"><label for="auth-email">邮箱登录</label><input id="auth-email" type="email" placeholder="name@example.com" autocomplete="email" required></div>
@@ -344,7 +412,11 @@
         <div class="field"><label for="item-icon">图标</label><select id="item-icon"><option value="📦">📦 通用</option><option value="📱">📱 手机</option><option value="⌚">⌚ 手表</option><option value="🎧">🎧 耳机</option><option value="🪥">🪥 牙刷</option><option value="💧">💧 滤芯/水</option><option value="🔋">🔋 电池</option><option value="🔌">🔌 电源</option><option value="🧹">🧹 清洁</option><option value="🧴">🧴 日用品</option><option value="🌱">🌱 植物</option><option value="custom">自定义图标…</option></select></div>
         <div class="field" id="custom-icon-field" hidden><label for="custom-icon">输入一个图标或 emoji</label><input id="custom-icon" maxlength="8" placeholder="例如 🌈"></div>
         <div class="field"><label for="item-interval">周期</label><div style="display:flex;gap:8px"><input id="item-interval" type="number" min="1" max="999" value="1" required><select id="item-unit"><option value="days">天</option><option value="weeks">周</option><option value="months">个月</option><option value="years">年</option></select></div></div>
+        <div class="field"><label for="item-category">分类</label><select id="item-category"><option value="未分类">未分类</option><option value="电子设备">电子设备</option><option value="日用品">日用品</option><option value="家务">家务</option><option value="宠物">宠物</option><option value="健康">健康</option><option value="__custom__">自定义分类…</option></select></div>
+        <div class="field" id="custom-category-field" hidden><label for="custom-category">自定义分类名称</label><input id="custom-category" maxlength="40" placeholder="例如：院子" /></div>
         <div class="field"><label for="item-last-done">上次完成日期</label><input id="item-last-done" type="date" required></div>
+        <div class="field"><label for="item-reminder-time">日历提醒时间</label><input id="item-reminder-time" type="time" value="09:00" required></div>
+        <p class="tiny">导入日历后，由手机日历按此时间提醒；无需保持网页打开。</p>
         <div class="form-actions"><button class="secondary" type="button" data-close-dialog>取消</button><button class="primary" type="submit">保存事项</button></div>
       </form>
     </div>
@@ -374,7 +446,8 @@
       <input class="task-detail-date-picker" id="task-detail-date" type="date" aria-label="选择完成日期" hidden>
       <h3 class="task-record-title">记录</h3>
       <div class="task-record-row"><span id="task-detail-record-date"></span><span id="task-detail-record-relative"></span></div>
-      <p class="task-calendar-hint">“加到日历”会创建下次到期提醒，并按此事项的周期重复。提醒可在日历应用中管理或删除。</p>
+      <p class="task-calendar-hint">“加到日历”会按设置的时间创建重复提醒。导入后由日历应用负责提醒；提醒可在日历中管理或删除。</p>
+      <button class="quiet task-delete-link" id="task-detail-delete" type="button">删除事项</button>
     </div>
   </dialog>
 
@@ -405,7 +478,11 @@
         state.people.forEach(function (person) { person.kind = person.kind === "pet" ? "pet" : "human"; });
         state.petLogs = Array.isArray(state.petLogs) ? state.petLogs : [];
       }
-      state.schemaVersion = 5;
+      state.items.forEach(function (item) {
+        item.category = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "未分类";
+        item.reminderTime = typeof item.reminderTime === "string" && /^\d{2}:\d{2}$/.test(item.reminderTime) ? item.reminderTime : "09:00";
+      });
+      state.schemaVersion = 6;
       var selectedPerson = state.people[0] ? state.people[0].id : "";
       var heightPersonFilter = selectedPerson;
       var currentTab = "today";
@@ -640,7 +717,7 @@
       function initialState() {
         var person = { id: uid(), name: "我", kind: "human" };
         return {
-          schemaVersion: 5,
+          schemaVersion: 6,
           people: [person],
           items: [{ id: uid(), personId: person.id, title: "给手机充电", action: "charge", interval: 1, unit: "days", lastDone: addDays(today, -1) }],
           measurements: [],
@@ -658,7 +735,8 @@
           return { id: uid(), personId: person.id, title: title, action: isCharging ? "charge" : "other", interval: 1, unit: "days", lastDone: task.done ? today : addDays(today, -1) };
         });
         if (!items.length) items.push({ id: uid(), personId: person.id, title: "给手机充电", action: "charge", interval: 1, unit: "days", lastDone: addDays(today, -1) });
-        return { schemaVersion: 5, people: [person], items: items, measurements: [], petLogs: [] };
+        items.forEach(function (item) { item.category = "未分类"; item.reminderTime = "09:00"; });
+        return { schemaVersion: 6, people: [person], items: items, measurements: [], petLogs: [] };
       }
 
       function addDays(day, amount) {
@@ -778,6 +856,19 @@
         return item.action === "charge" ? "充电" : item.action === "replace" ? "更换" : "完成";
       }
 
+      function taskIntervalDescription(item) {
+        var amount = Number(item.interval) === 1 ? "" : item.interval;
+        var action = item.action === "other" ? "" : actionNoun(item);
+        return "每" + amount + labelUnit(item.unit) + action;
+      }
+
+      function taskProgressPercent(item) {
+        var totalDays = daysBetween(dueDate(item), item.lastDone);
+        if (totalDays <= 0) return 100;
+        var remainingDays = daysBetween(dueDate(item), today);
+        return Math.max(0, Math.min(100, Math.round((totalDays - remainingDays) / totalDays * 100)));
+      }
+
       function formatTaskDate(day) {
         var date = new Date(day + "T12:00:00");
         return (date.getMonth() + 1) + "月" + date.getDate() + "日";
@@ -811,17 +902,22 @@
 
       function addTaskToCalendar(item) {
         var frequency = { days: "DAILY", weeks: "WEEKLY", months: "MONTHLY", years: "YEARLY" }[item.unit] || "DAILY";
-        var startDay = dueDate(item).replace(/-/g, "");
-        var endDay = addDays(dueDate(item), 1).replace(/-/g, "");
+        var reminderTime = item.reminderTime || "09:00";
+        var startDate = new Date(dueDate(item) + "T" + reminderTime + ":00");
+        var endDate = new Date(startDate.getTime() + 30 * 60 * 1000);
+        function calendarDateTime(date) {
+          return dateKey(date).replace(/-/g, "") + "T" +
+            String(date.getHours()).padStart(2, "0") + String(date.getMinutes()).padStart(2, "0") + "00";
+        }
         var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
         var event = [
           "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Daily Life Tracker//Task Reminder//ZH",
           "CALSCALE:GREGORIAN", "BEGIN:VEVENT", "UID:" + item.id + "@daily-life-tracker",
-          "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + startDay, "DTEND;VALUE=DATE:" + endDay,
+          "DTSTAMP:" + stamp, "DTSTART:" + calendarDateTime(startDate), "DTEND:" + calendarDateTime(endDate),
           "RRULE:FREQ=" + frequency + ";INTERVAL=" + Number(item.interval),
           "SUMMARY:" + escapeICSText(item.title),
           "DESCRIPTION:" + escapeICSText(personName(item.personId) + " · " + item.interval + " " + labelUnit(item.unit) + actionNoun(item)),
-          "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", "DESCRIPTION:" + escapeICSText(item.title), "END:VALARM",
+          "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:" + escapeICSText(item.title), "END:VALARM",
           "END:VEVENT", "END:VCALENDAR", ""
         ].join("\r\n");
         var url = URL.createObjectURL(new Blob([event], { type: "text/calendar;charset=utf-8" }));
@@ -835,10 +931,11 @@
         showNotice("已生成日历提醒文件，请在日历中确认添加。");
       }
 
-      function makeTaskRow(item, showAction) {
+      function makeTaskRow(item) {
         var row = document.createElement("article");
         row.className = "task-row";
         row.tabIndex = 0;
+        row.setAttribute("role", "button");
         row.setAttribute("aria-label", "查看任务详情：" + item.title);
         row.addEventListener("click", function () { renderTaskDetails(item); });
         row.addEventListener("keydown", function (event) {
@@ -854,60 +951,86 @@
         var title = document.createElement("strong");
         title.textContent = item.title;
         var meta = document.createElement("span");
-        meta.textContent = personName(item.personId) + " · " + dueText(item);
+        var remaining = daysBetween(dueDate(item), today);
+        var timing = item.lastDone === today ? "今天已完成" :
+          remaining < 0 ? "超期 " + Math.abs(remaining) + " 天" :
+          remaining === 0 ? "今天到期" :
+          remaining === 1 ? "明天到期" :
+          "还剩 " + remaining + " 天";
+        meta.textContent = timing + " · " + taskIntervalDescription(item) + (item.category && item.category !== "未分类" ? " · " + item.category : "");
         copy.append(title, meta);
-        row.append(icon, copy);
-        if (showAction && item.lastDone !== today) {
-          var done = document.createElement("button");
-          done.type = "button";
-          done.className = "primary";
-          done.textContent = actionText(item);
-          done.addEventListener("click", function (event) { event.stopPropagation(); markDone(item); });
-          row.appendChild(done);
-        }
-        var remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "quiet";
-        remove.textContent = "×";
-        remove.setAttribute("aria-label", "删除 " + item.title);
-        remove.addEventListener("click", function (event) { event.stopPropagation(); removeItem(item); });
-        row.appendChild(remove);
+        var status = document.createElement("span");
+        status.className = "task-state";
+        status.textContent = item.lastDone === today ? "已完成" :
+          remaining < 0 ? "已超期" : remaining === 0 ? "待处理" : "正常";
+        if (remaining < 0 && item.lastDone !== today) status.classList.add("is-overdue");
+        else if (remaining === 0 && item.lastDone !== today) status.classList.add("is-due");
+        var progress = document.createElement("div");
+        var percent = taskProgressPercent(item);
+        progress.className = "task-progress";
+        progress.setAttribute("role", "progressbar");
+        progress.setAttribute("aria-label", item.title + " 周期进度");
+        progress.setAttribute("aria-valuemin", "0");
+        progress.setAttribute("aria-valuemax", "100");
+        progress.setAttribute("aria-valuenow", String(percent));
+        var progressFill = document.createElement("span");
+        progressFill.style.width = percent + "%";
+        progress.appendChild(progressFill);
+        row.append(icon, copy, status, progress);
         return row;
       }
 
       function renderHome() {
         var dueList = document.getElementById("due-list");
-        var upcomingList = document.getElementById("upcoming-list");
+        var todayList = document.getElementById("today-list");
         var currentPerson = state.people.find(function (person) { return person.id === selectedPerson; });
         var isPet = currentPerson && currentPerson.kind === "pet";
         document.getElementById("pet-care").hidden = !isPet;
         if (isPet) renderPetCare();
         dueList.replaceChildren();
-        upcomingList.replaceChildren();
+        todayList.replaceChildren();
         var items = state.items.filter(function (item) { return item.personId === selectedPerson; }).slice().sort(function (a, b) { return dueDate(a).localeCompare(dueDate(b)); });
-        var due = items.filter(function (item) { return item.lastDone !== today && dueDate(item) <= today; });
-        var upcoming = items.filter(function (item) { return item.lastDone === today || dueDate(item) > today; });
-        document.getElementById("due-count").textContent = due.length ? String(due.length) : "";
-        if (!due.length) {
-          var empty = document.createElement("section");
-          empty.className = "card";
+        var todayItems = items.filter(function (item) { return item.lastDone !== today && dueDate(item) <= today; });
+        if (!todayItems.length) {
+          var todayEmpty = document.createElement("div");
+          todayEmpty.className = "today-empty";
+          var check = document.createElement("span");
+          check.className = "today-empty-icon";
+          check.textContent = "✓";
+          var message = document.createElement("span");
+          message.textContent = "今天没有要做的";
+          todayEmpty.append(check, message);
+          todayList.appendChild(todayEmpty);
+        } else {
+          todayItems.forEach(function (item) { todayList.appendChild(makeTaskRow(item)); });
+        }
+        document.getElementById("due-count").textContent = String(items.length);
+        var categoryFilter = document.getElementById("category-filter");
+        var selectedCategory = categoryFilter.value;
+        categoryFilter.replaceChildren(new Option("全部分类", ""));
+        Array.from(new Set(items.map(function (item) { return item.category || "未分类"; })))
+          .sort(function (a, b) { return a.localeCompare(b, "zh-CN"); })
+          .forEach(function (category) { categoryFilter.add(new Option(category, category)); });
+        categoryFilter.value = items.some(function (item) { return (item.category || "未分类") === selectedCategory; }) ? selectedCategory : "";
+        var visibleItems = categoryFilter.value
+          ? items.filter(function (item) { return (item.category || "未分类") === categoryFilter.value; })
+          : items;
+        if (!items.length) {
           var p = document.createElement("p");
           p.className = "empty";
-          p.textContent = items.length ? "今天都处理好了，做得不错。" : "先添加一件需要定期充电或更换的物品。";
-          empty.appendChild(p);
-          dueList.appendChild(empty);
+          p.textContent = "还没有事项，点“添加”创建一项周期提醒。";
+          dueList.appendChild(p);
+        } else if (!visibleItems.length) {
+          var filteredEmpty = document.createElement("p");
+          filteredEmpty.className = "empty";
+          filteredEmpty.textContent = "这个分类暂无事项。";
+          dueList.appendChild(filteredEmpty);
         } else {
-          due.forEach(function (item) { dueList.appendChild(makeTaskRow(item, true)); });
+          visibleItems.forEach(function (item) { dueList.appendChild(makeTaskRow(item)); });
         }
-        if (!upcoming.length) {
-          var p = document.createElement("p");
-          p.className = "empty";
-          p.textContent = "添加周期事项后，会显示在这里。";
-          upcomingList.appendChild(p);
-        } else {
-          upcoming.slice(0, 8).forEach(function (item) { upcomingList.appendChild(makeTaskRow(item, false)); });
-        }
-        var records = state.measurements.filter(function (entry) { return entry.personId === selectedPerson && entry.kind === "weight"; }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+        var records = state.measurements.filter(function (entry) { return entry.personId === selectedPerson && entry.kind === "weight"; }).sort(function (a, b) {
+          return b.date.localeCompare(a.date) || String(b.recordedAt || "").localeCompare(String(a.recordedAt || ""));
+        });
         var preview = document.getElementById("weight-preview");
         preview.replaceChildren();
         var left = document.createElement("div");
@@ -919,7 +1042,7 @@
         preview.appendChild(left);
         var right = document.createElement("div");
         right.className = "measure-value";
-        right.textContent = records.length ? records[0].value + " kg" : "—";
+        right.textContent = records.length ? records[0].value + " " + (records[0].unit || "kg") : "—";
         preview.appendChild(right);
         document.querySelector("#page-weight h2").textContent = isPet ? "记录宠物体重" : "记下今天的体重";
       }
@@ -1000,6 +1123,97 @@
         await removeRemote("life_pet_logs", entry.id);
       }
 
+      function renderWeightChart(records) {
+        var svgNS = "http://www.w3.org/2000/svg";
+        var chart = document.getElementById("weight-chart");
+        var empty = document.getElementById("weight-chart-empty");
+        var grid = document.getElementById("weight-chart-grid");
+        var points = document.getElementById("weight-chart-points");
+        var line = document.getElementById("weight-chart-line");
+        var startLabel = document.getElementById("weight-chart-start");
+        var endLabel = document.getElementById("weight-chart-end");
+        var description = document.getElementById("weight-chart-description");
+        var walker = document.getElementById("weight-chart-walker");
+        document.getElementById("weight-chart-count").textContent = records.length > 20
+          ? "最近 20 次 · 共 " + records.length + " 次"
+          : records.length + " 次记录";
+        grid.replaceChildren();
+        points.replaceChildren();
+        if (!records.length) {
+          chart.hidden = true;
+          empty.hidden = false;
+          line.setAttribute("d", "");
+          startLabel.textContent = "";
+          endLabel.textContent = "";
+          description.textContent = "还没有体重记录。记下几次体重后，小伙伴就会沿着记录曲线移动。";
+          return;
+        }
+        chart.hidden = false;
+        empty.hidden = true;
+        var chronological = records.slice().sort(function (a, b) {
+          return a.date.localeCompare(b.date) || String(a.recordedAt || "").localeCompare(String(b.recordedAt || ""));
+        }).slice(-20);
+        var values = chronological.map(function (record) {
+          return record.unit === "lb" ? Number(record.value) * 0.45359237 : Number(record.value);
+        });
+        var low = Math.min.apply(Math, values);
+        var high = Math.max.apply(Math, values);
+        var span = high - low;
+        if (span < 1) span = Math.max(1, Math.abs(high) * .02);
+        var min = low - span * .16;
+        var max = high + span * .16;
+        var plot = { left: 48, right: 334, top: 28, bottom: 166 };
+        var plotHeight = plot.bottom - plot.top;
+        for (var tick = 0; tick <= 3; tick += 1) {
+          var ratio = tick / 3;
+          var y = plot.bottom - ratio * plotHeight;
+          var value = min + ratio * (max - min);
+          var gridLine = document.createElementNS(svgNS, "line");
+          gridLine.setAttribute("x1", String(plot.left));
+          gridLine.setAttribute("x2", String(plot.right));
+          gridLine.setAttribute("y1", String(y));
+          gridLine.setAttribute("y2", String(y));
+          gridLine.setAttribute("class", "weight-chart-grid");
+          var label = document.createElementNS(svgNS, "text");
+          label.setAttribute("x", "40");
+          label.setAttribute("y", String(y + 3));
+          label.setAttribute("text-anchor", "end");
+          label.setAttribute("class", "weight-chart-axis");
+          label.textContent = value.toFixed(1);
+          grid.append(gridLine, label);
+        }
+        var plotted = chronological.map(function (record, index) {
+          var ratio = chronological.length === 1 ? .5 : index / (chronological.length - 1);
+          var kg = record.unit === "lb" ? Number(record.value) * 0.45359237 : Number(record.value);
+          return {
+            x: plot.left + ratio * (plot.right - plot.left),
+            y: plot.bottom - ((kg - min) / (max - min)) * plotHeight,
+            date: record.date,
+            kg: kg
+          };
+        });
+        line.setAttribute("d", plotted.map(function (point, index) {
+          return (index ? "L " : "M ") + point.x.toFixed(1) + " " + point.y.toFixed(1);
+        }).join(" "));
+        plotted.forEach(function (point, index) {
+          var marker = document.createElementNS(svgNS, "circle");
+          marker.setAttribute("cx", String(point.x));
+          marker.setAttribute("cy", String(point.y));
+          marker.setAttribute("r", index === plotted.length - 1 ? "6" : "3.5");
+          marker.setAttribute("class", index === plotted.length - 1 ? "weight-chart-point latest" : "weight-chart-point");
+          points.appendChild(marker);
+        });
+        var latest = plotted[plotted.length - 1];
+        var walkerY = Math.max(plot.top + 13, latest.y - 24);
+        walker.setAttribute("transform", "translate(" + latest.x.toFixed(1) + " " + walkerY.toFixed(1) + ")");
+        startLabel.textContent = chronological[0].date.slice(5).replace("-", "/");
+        endLabel.textContent = chronological[chronological.length - 1].date.slice(5).replace("-", "/");
+        var latestWeight = latest.kg.toFixed(1);
+        description.textContent = "显示最近 " + chronological.length + " 次体重记录，范围 " +
+          min.toFixed(1) + " 到 " + max.toFixed(1) + " 千克；最近一次是 " + latestWeight + " 千克，小伙伴停在最新记录处。";
+        chart.setAttribute("aria-label", "体重变化图，最近记录 " + latestWeight + " 千克");
+      }
+
       function renderMeasurements(kind) {
         var isWeight = kind === "weight";
         var list = document.getElementById(kind + "-records");
@@ -1014,6 +1228,8 @@
         if (kind === "height") {
           renderHeightMarkers(records);
           renderHeightLegend(records);
+        } else {
+          renderWeightChart(records);
         }
         list.replaceChildren();
         if (!records.length) {
@@ -1265,6 +1481,13 @@
         document.getElementById("custom-icon").value = knownIcon ? "" : prefillIcon;
         updateCustomIconField();
         document.getElementById("item-last-done").value = prefill && prefill.lastDone ? prefill.lastDone : today;
+        var categorySelect = document.getElementById("item-category");
+        var prefillCategory = prefill && prefill.category ? prefill.category : "未分类";
+        var knownCategory = Array.from(categorySelect.options).some(function (option) { return option.value === prefillCategory; });
+        categorySelect.value = knownCategory ? prefillCategory : "__custom__";
+        document.getElementById("custom-category").value = knownCategory ? "" : prefillCategory;
+        updateCustomCategoryField();
+        document.getElementById("item-reminder-time").value = prefill && prefill.reminderTime ? prefill.reminderTime : "09:00";
         document.getElementById("item-dialog").showModal();
       }
 
@@ -1293,32 +1516,39 @@
         markDoneOnDate(item, today);
       }
 
+      function itemCloudRow(item) {
+        return {
+          id: item.id, person_id: item.personId, title: item.title, action: item.action, icon: item.icon,
+          interval_count: item.interval, interval_unit: item.unit, last_done: item.lastDone,
+          category: item.category || "未分类", reminder_time: item.reminderTime || "09:00"
+        };
+      }
+
       async function markDoneOnDate(item, completedOn) {
         item.lastDone = completedOn;
         document.getElementById("task-detail-dialog").close();
         render();
-        await persist("life_items", {
-          id: item.id, person_id: item.personId, title: item.title, action: item.action, icon: item.icon,
-          interval_count: item.interval, interval_unit: item.unit, last_done: item.lastDone
-        });
+        await persist("life_items", itemCloudRow(item));
       }
 
       async function removeItem(item) {
         if (!window.confirm("要删除“" + item.title + "”吗？")) return;
+        var details = document.getElementById("task-detail-dialog");
+        if (details.open) details.close();
         state.items = state.items.filter(function (entry) { return entry.id !== item.id; });
         render();
         saveCurrentState();
         await removeRemote("life_items", item.id);
       }
 
-      function addItem(title, action, interval, unit, lastDone, icon) {
-        var item = { id: uid(), personId: selectedPerson, title: title, action: action, interval: interval, unit: unit, lastDone: lastDone, icon: icon || "📦" };
+      function addItem(title, action, interval, unit, lastDone, icon, category, reminderTime) {
+        var item = {
+          id: uid(), personId: selectedPerson, title: title, action: action, interval: interval, unit: unit,
+          lastDone: lastDone, icon: icon || "📦", category: category || "未分类", reminderTime: reminderTime || "09:00"
+        };
         state.items.push(item);
         render();
-        persist("life_items", {
-          id: item.id, person_id: item.personId, title: item.title, action: item.action, icon: item.icon,
-          interval_count: item.interval, interval_unit: item.unit, last_done: item.lastDone
-        });
+        persist("life_items", itemCloudRow(item));
       }
 
       function addMeasurement(kind, rawValue) {
@@ -1344,6 +1574,14 @@
         input.required = custom;
       }
 
+      function updateCustomCategoryField() {
+        var custom = document.getElementById("item-category").value === "__custom__";
+        var field = document.getElementById("custom-category-field");
+        var input = document.getElementById("custom-category");
+        field.hidden = !custom;
+        input.required = custom;
+      }
+
       async function uploadLocalState() {
         var people = state.people.map(function (person) {
           return { id: person.id, family_id: familyId, name: person.name, kind: person.kind || "human" };
@@ -1351,7 +1589,8 @@
         var items = state.items.map(function (item) {
           return {
             id: item.id, family_id: familyId, person_id: item.personId, title: item.title,
-            action: item.action, icon: item.icon || "📦", interval_count: item.interval, interval_unit: item.unit, last_done: item.lastDone
+            action: item.action, icon: item.icon || "📦", interval_count: item.interval, interval_unit: item.unit, last_done: item.lastDone,
+            category: item.category || "未分类", reminder_time: item.reminderTime || "09:00"
           };
         });
         var measurements = state.measurements.map(function (entry) {
@@ -1373,6 +1612,163 @@
         }
       }
 
+      function exportBackup() {
+        var backup = {
+          format: "daily-life-tracker-backup",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          state: state
+        };
+        var blobUrl = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" }));
+        var link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = "daily-life-tracker-backup-" + dateKey(new Date()) + ".json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 1000);
+        showNotice("备份已导出。请妥善保存 JSON 文件。");
+      }
+
+      function validDateKey(value) {
+        return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+          dateKey(new Date(value + "T12:00:00")) === value;
+      }
+
+      function validateBackup(backup) {
+        if (!backup || backup.format !== "daily-life-tracker-backup" || backup.version !== 1 || !backup.state) {
+          throw new Error("文件不是受支持的日常清单备份。");
+        }
+        var source = backup.state;
+        if (!Array.isArray(source.people) || !Array.isArray(source.items) ||
+            !Array.isArray(source.measurements) || !Array.isArray(source.petLogs)) {
+          throw new Error("备份缺少成员、事项或记录数据。");
+        }
+        if (!source.people.length) throw new Error("备份至少需要包含一位成员。");
+        function validateIds(rows, label) {
+          var seen = new Set();
+          rows.forEach(function (row) {
+            if (!row || typeof row.id !== "string" || !row.id.trim() || seen.has(row.id)) {
+              throw new Error(label + "中有无效或重复的 ID。");
+            }
+            seen.add(row.id);
+          });
+          return seen;
+        }
+        var personIds = validateIds(source.people, "成员");
+        validateIds(source.items, "事项");
+        validateIds(source.measurements, "测量记录");
+        validateIds(source.petLogs, "宠物记录");
+        var people = source.people.map(function (person) {
+          if (typeof person.name !== "string" || !person.name.trim() ||
+              (person.kind !== "human" && person.kind !== "pet")) {
+            throw new Error("备份里有无效的成员资料。");
+          }
+          return { id: person.id, name: person.name.trim(), kind: person.kind };
+        });
+        var items = source.items.map(function (item) {
+          if (!personIds.has(item.personId) || typeof item.title !== "string" || !item.title.trim() ||
+              ["charge", "replace", "other"].indexOf(item.action) < 0 ||
+              !Number.isInteger(item.interval) || item.interval < 1 || item.interval > 999 ||
+              ["days", "weeks", "months", "years"].indexOf(item.unit) < 0 ||
+              !validDateKey(item.lastDone)) {
+            throw new Error("备份里有无效的事项或日期。");
+          }
+          var category = typeof item.category === "string" && item.category.trim() ? item.category.trim() : "未分类";
+          var reminderTime = typeof item.reminderTime === "string" ? item.reminderTime : "09:00";
+          if (category.length > 40 || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(reminderTime)) {
+            throw new Error("备份里有无效的分类或提醒时间。");
+          }
+          return {
+            id: item.id, personId: item.personId, title: item.title.trim(), action: item.action,
+            interval: item.interval, unit: item.unit, lastDone: item.lastDone,
+            icon: typeof item.icon === "string" && item.icon ? item.icon : "📦",
+            category: category, reminderTime: reminderTime
+          };
+        });
+        var measurements = source.measurements.map(function (record) {
+          if (!personIds.has(record.personId) || (record.kind !== "weight" && record.kind !== "height") ||
+              !Number.isFinite(Number(record.value)) || Number(record.value) <= 0 ||
+              !validDateKey(record.date) ||
+              (record.kind === "weight" && ["kg", "lb"].indexOf(record.unit) < 0) ||
+              (record.kind === "height" && ["cm", "in"].indexOf(record.unit) < 0)) {
+            throw new Error("备份里有无效的测量记录。");
+          }
+          return {
+            id: record.id, personId: record.personId, kind: record.kind, value: Number(record.value),
+            unit: record.unit, date: record.date, recordedAt: typeof record.recordedAt === "string" ? record.recordedAt : new Date().toISOString()
+          };
+        });
+        var petLogs = source.petLogs.map(function (record) {
+          if (!personIds.has(record.personId) || (record.kind !== "food" && record.kind !== "water") ||
+              !Number.isFinite(Number(record.amount)) || Number(record.amount) <= 0 ||
+              !validDateKey(record.date) ||
+              (record.kind === "food" && record.unit !== "g") ||
+              (record.kind === "water" && record.unit !== "ml")) {
+            throw new Error("备份里有无效的宠物记录。");
+          }
+          return {
+            id: record.id, personId: record.personId, kind: record.kind, amount: Number(record.amount),
+            unit: record.unit, date: record.date, recordedAt: typeof record.recordedAt === "string" ? record.recordedAt : new Date().toISOString()
+          };
+        });
+        return { schemaVersion: 6, people: people, items: items, measurements: measurements, petLogs: petLogs };
+      }
+
+      async function replaceCloudDataWithBackup(nextState) {
+        var tableRows = {
+          life_people: nextState.people.map(function (person) {
+            return { id: person.id, family_id: familyId, name: person.name, kind: person.kind };
+          }),
+          life_items: nextState.items.map(function (item) {
+            return Object.assign(itemCloudRow(item), { family_id: familyId });
+          }),
+          life_measurements: nextState.measurements.map(function (record) {
+            return {
+              id: record.id, family_id: familyId, person_id: record.personId, kind: record.kind,
+              value: record.value, unit: record.unit, measured_on: record.date, created_at: record.recordedAt
+            };
+          }),
+          life_pet_logs: nextState.petLogs.map(function (record) {
+            return {
+              id: record.id, family_id: familyId, person_id: record.personId, kind: record.kind,
+              amount: record.amount, unit: record.unit, recorded_on: record.date, recorded_at: record.recordedAt
+            };
+          })
+        };
+        var tables = ["life_people", "life_items", "life_measurements", "life_pet_logs"];
+        var existingResults = await Promise.all(tables.map(function (table) {
+          return cloud.from(table).select("id").eq("family_id", familyId);
+        }));
+        existingResults.forEach(function (result) { if (result.error) throw result.error; });
+        for (var table of tables) {
+          var rows = tableRows[table];
+          if (!rows.length) continue;
+          var upsertResult = await cloud.from(table).upsert(rows);
+          if (upsertResult.error) throw upsertResult.error;
+        }
+        var deleteOrder = ["life_items", "life_measurements", "life_pet_logs", "life_people"];
+        for (var deleteTable of deleteOrder) {
+          var existingIndex = tables.indexOf(deleteTable);
+          var retainedIds = new Set(tableRows[deleteTable].map(function (row) { return row.id; }));
+          var staleIds = existingResults[existingIndex].data
+            .map(function (row) { return row.id; })
+            .filter(function (id) { return !retainedIds.has(id); });
+          if (!staleIds.length) continue;
+          var deleteResult = await cloud.from(deleteTable).delete().eq("family_id", familyId).in("id", staleIds);
+          if (deleteResult.error) throw deleteResult.error;
+        }
+      }
+
+      function readBackupFile(file) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () { resolve(String(reader.result || "")); };
+          reader.onerror = function () { reject(reader.error || new Error("无法读取备份文件。")); };
+          reader.readAsText(file);
+        });
+      }
+
       document.querySelectorAll("[data-tab]").forEach(function (button) {
         button.addEventListener("click", function () { setTab(button.dataset.tab); });
       });
@@ -1381,6 +1777,7 @@
         if (heightPersonFilter !== "family") heightPersonFilter = selectedPerson;
         render();
       });
+      document.getElementById("category-filter").addEventListener("change", render);
       document.getElementById("height-person-filter").addEventListener("change", function (event) {
         heightPersonFilter = event.target.value;
         if (heightPersonFilter !== "family") selectedPerson = heightPersonFilter;
@@ -1415,6 +1812,10 @@
         document.getElementById("task-detail-dialog").close();
         openItemDialog(item);
       });
+      document.getElementById("task-detail-delete").addEventListener("click", function () {
+        var item = state.items.find(function (entry) { return entry.id === selectedDetailItemId; });
+        if (item) removeItem(item);
+      });
       document.querySelectorAll("[data-quick]").forEach(function (button) {
         button.addEventListener("click", function () {
           var data = button.dataset.quick.split("|");
@@ -1426,6 +1827,7 @@
         button.addEventListener("click", function () { setTab("weight"); });
       });
       document.getElementById("item-icon").addEventListener("change", updateCustomIconField);
+      document.getElementById("item-category").addEventListener("change", updateCustomCategoryField);
 
       document.getElementById("item-form").addEventListener("submit", function (event) {
         event.preventDefault();
@@ -1444,6 +1846,14 @@
         var action = document.getElementById("item-action").value;
         var unit = document.getElementById("item-unit").value;
         var lastDone = document.getElementById("item-last-done").value || today;
+        var category = document.getElementById("item-category").value === "__custom__"
+          ? document.getElementById("custom-category").value.trim()
+          : document.getElementById("item-category").value;
+        var reminderTime = document.getElementById("item-reminder-time").value;
+        if (!category || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(reminderTime)) {
+          showNotice("请填写有效分类和提醒时间。");
+          return;
+        }
         if (editingItemId) {
           var item = state.items.find(function (entry) { return entry.id === editingItemId; });
           if (item) {
@@ -1453,15 +1863,14 @@
             item.unit = unit;
             item.lastDone = lastDone;
             item.icon = icon;
+            item.category = category;
+            item.reminderTime = reminderTime;
             render();
-            persist("life_items", {
-              id: item.id, person_id: item.personId, title: item.title, action: item.action, icon: item.icon,
-              interval_count: item.interval, interval_unit: item.unit, last_done: item.lastDone
-            });
+            persist("life_items", itemCloudRow(item));
           }
           editingItemId = "";
         } else {
-          addItem(title, action, interval, unit, lastDone, icon);
+          addItem(title, action, interval, unit, lastDone, icon, category, reminderTime);
         }
         document.getElementById("item-dialog").close();
       });
@@ -1512,6 +1921,44 @@
         document.getElementById("person-dialog").close();
         persist("life_people", { id: person.id, name: person.name, kind: person.kind });
       });
+      document.getElementById("export-backup").addEventListener("click", exportBackup);
+      document.getElementById("import-backup").addEventListener("click", function () {
+        document.getElementById("backup-file").click();
+      });
+      document.getElementById("backup-file").addEventListener("change", async function (event) {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+        try {
+          var nextState = validateBackup(JSON.parse(await readBackupFile(file)));
+          var cloudRestore = Boolean(cloud && sessionUser && familyId);
+          var details = "将恢复 " + nextState.people.length + " 位成员、" + nextState.items.length +
+            " 项事项和 " + (nextState.measurements.length + nextState.petLogs.length) + " 条记录，并替换当前数据。";
+          if (cloudRestore) details += "\n\n当前家庭的云端共享数据也会一并替换。";
+          if (!window.confirm(details + "\n\n确定继续吗？")) return;
+          if (cloudRestore) {
+            remoteLoading = true;
+            setStatus("正在用备份替换家庭云端数据…", false);
+            try {
+              await replaceCloudDataWithBackup(nextState);
+            } finally {
+              remoteLoading = false;
+            }
+          }
+          state = nextState;
+          selectedPerson = state.people[0].id;
+          heightPersonFilter = selectedPerson;
+          document.getElementById("category-filter").value = "";
+          render();
+          saveCurrentState();
+          if (cloudRestore) setStatus("备份已恢复并同步到当前家庭。", false);
+          showNotice("备份恢复完成。");
+        } catch (error) {
+          showNotice("备份恢复失败：" + (error && error.message ? error.message : "未知错误"));
+          if (cloud && sessionUser && familyId) setStatus("备份恢复失败：" + (error && error.message ? error.message : "未知错误"), true);
+        } finally {
+          event.target.value = "";
+        }
+      });
 
       async function loadFamilyData() {
         if (!cloud || !sessionUser || !familyId || remoteLoading) return;
@@ -1520,15 +1967,15 @@
         try {
           var results = await Promise.all([
             cloud.from("life_people").select("id,name,kind").eq("family_id", familyId),
-            cloud.from("life_items").select("id,person_id,title,action,icon,interval_count,interval_unit,last_done").eq("family_id", familyId),
+            cloud.from("life_items").select("id,person_id,title,action,icon,interval_count,interval_unit,last_done,category,reminder_time").eq("family_id", familyId),
             cloud.from("life_measurements").select("id,person_id,kind,value,unit,measured_on,created_at").eq("family_id", familyId).order("created_at", { ascending: false }),
             cloud.from("life_pet_logs").select("id,person_id,kind,amount,unit,recorded_on,recorded_at").eq("family_id", familyId)
           ]);
           results.forEach(function (result) { if (result.error) throw result.error; });
           state = {
-            schemaVersion: 5,
+            schemaVersion: 6,
             people: results[0].data.map(function (row) { return { id: row.id, name: row.name, kind: row.kind || "human" }; }),
-            items: results[1].data.map(function (row) { return { id: row.id, personId: row.person_id, title: row.title, action: row.action, icon: row.icon, interval: row.interval_count, unit: row.interval_unit, lastDone: row.last_done }; }),
+            items: results[1].data.map(function (row) { return { id: row.id, personId: row.person_id, title: row.title, action: row.action, icon: row.icon, interval: row.interval_count, unit: row.interval_unit, lastDone: row.last_done, category: row.category || "未分类", reminderTime: row.reminder_time ? String(row.reminder_time).slice(0, 5) : "09:00" }; }),
             measurements: results[2].data.map(function (row) { return { id: row.id, personId: row.person_id, kind: row.kind, value: Number(row.value), unit: row.unit, date: row.measured_on, recordedAt: row.created_at }; }),
             petLogs: results[3].data.map(function (row) {
               return {

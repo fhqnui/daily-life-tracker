@@ -54,7 +54,9 @@ create table if not exists public.life_items (
 );
 
 alter table public.life_items
-  add column if not exists icon text not null default '📦';
+  add column if not exists icon text not null default '📦',
+  add column if not exists category text not null default '未分类',
+  add column if not exists reminder_time time not null default time '09:00';
 
 create table if not exists public.life_measurements (
   id uuid primary key default gen_random_uuid(),
