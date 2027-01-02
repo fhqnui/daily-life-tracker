@@ -57,7 +57,8 @@
     .card { border: 1px solid rgba(226, 225, 216, .9); border-radius: 19px; background: rgba(255,255,252,.93); box-shadow: 0 12px 34px rgba(48,56,44,.045); }
     .card-pad { padding: 19px 20px; }
     .task-list { display: grid; gap: 10px; }
-    .task-row { display: flex; align-items: center; gap: 13px; min-height: 74px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); }
+    .task-row { display: flex; align-items: center; gap: 13px; min-height: 74px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); cursor: pointer; }
+    .task-row:hover { border-color: #cbd9cc; }
     .task-icon { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 13px; color: var(--green); background: #edf2eb; font-size: 1.15rem; }
     .task-copy { min-width: 0; flex: 1; }
     .task-copy strong, .task-copy span { display: block; overflow-wrap: anywhere; }
@@ -136,6 +137,26 @@
     dialog { width: min(calc(100% - 28px), 440px); max-height: min(86vh, 720px); padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: 0 24px 80px rgba(0,0,0,.2); }
     dialog::backdrop { background: rgba(25,31,26,.38); backdrop-filter: blur(3px); }
     .dialog-inner { padding: 21px; }
+    .task-detail-dialog { width: min(calc(100% - 28px), 520px); }
+    .task-detail-inner { padding: 8px 18px max(20px, env(safe-area-inset-bottom)); background: #f4f5f4; }
+    .sheet-handle { width: 44px; height: 5px; margin: 0 auto 15px; border-radius: 5px; background: #d3d8d5; }
+    .task-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .task-detail-head h2 { font-size: 1.15rem; }
+    .task-detail-close { width: 36px; height: 36px; border: 0; border-radius: 50%; color: #68716c; background: transparent; font-size: 1.65rem; line-height: 1; }
+    .task-detail-summary { display: flex; align-items: center; gap: 15px; min-height: 78px; margin-bottom: 12px; }
+    .task-detail-icon { display: grid; flex: 0 0 66px; width: 66px; height: 66px; place-items: center; border-radius: 18px; background: #eef1ef; font-size: 1.8rem; }
+    .task-detail-copy { min-width: 0; }
+    .task-detail-copy h3 { margin: 0; overflow-wrap: anywhere; font-size: 1.45rem; }
+    .task-detail-copy p { margin: 5px 0 0; color: var(--muted); font-size: .9rem; }
+    .task-detail-primary { width: 100%; min-height: 60px; margin: 6px 0 10px; border-radius: 16px; font-size: 1rem; }
+    .task-detail-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .task-detail-actions button { min-height: 58px; padding: 6px; border: 0; border-radius: 16px; color: #242824; background: #fff; font-weight: 700; }
+    .task-detail-actions button span { display: block; margin-bottom: 3px; font-size: 1.08rem; }
+    .task-detail-date-picker { display: block; width: 100%; height: 44px; margin-top: 10px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .task-record-title { margin: 23px 2px 9px; color: #68716c; font-size: .9rem; font-weight: 700; }
+    .task-record-row { display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 0 15px; border-radius: 16px; background: #fff; }
+    .task-record-row span:last-child { color: #87918b; }
+    .task-calendar-hint { margin: 13px 3px 0; color: #929b96; font-size: .79rem; line-height: 1.55; }
     .dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .dialog-head button { width: 34px; height: 34px; border: 0; border-radius: 10px; color: #6f766f; background: #f0f1eb; font-size: 1.1rem; }
     .inline-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
@@ -150,6 +171,8 @@
       .task-icon { flex-basis: 38px; width: 38px; height: 38px; }
       .primary { padding: 0 10px; }
       .card-pad, .quick-card { padding-right: 16px; padding-left: 16px; }
+      .task-detail-dialog { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: min(88vh, 720px); margin: auto 0 0; border: 0; border-radius: 20px 20px 0 0; }
+      .task-detail-inner { padding-right: 18px; padding-left: 18px; }
     }
   </style>
 </head>
@@ -334,6 +357,27 @@
     </div>
   </dialog>
 
+  <dialog id="task-detail-dialog" class="task-detail-dialog" aria-labelledby="task-detail-heading">
+    <div class="task-detail-inner">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="task-detail-head"><h2 id="task-detail-heading">事项详情</h2><button class="task-detail-close" id="close-task-details" type="button" aria-label="关闭">×</button></div>
+      <div class="task-detail-summary">
+        <div class="task-detail-icon" id="task-detail-icon"></div>
+        <div class="task-detail-copy"><h3 id="task-detail-title"></h3><p id="task-detail-subtitle"></p></div>
+      </div>
+      <button class="primary task-detail-primary" id="task-detail-done" type="button"></button>
+      <div class="task-detail-actions">
+        <button id="task-detail-other-date" type="button"><span aria-hidden="true">▢</span>别的日期</button>
+        <button id="task-detail-calendar" type="button"><span aria-hidden="true">♧</span>加到日历</button>
+        <button id="task-detail-edit" type="button"><span aria-hidden="true">✎</span>编辑</button>
+      </div>
+      <input class="task-detail-date-picker" id="task-detail-date" type="date" aria-label="选择完成日期" hidden>
+      <h3 class="task-record-title">记录</h3>
+      <div class="task-record-row"><span id="task-detail-record-date"></span><span id="task-detail-record-relative"></span></div>
+      <p class="task-calendar-hint">“加到日历”会创建下次到期提醒，并按此事项的周期重复。提醒可在日历应用中管理或删除。</p>
+    </div>
+  </dialog>
+
   <div class="notice" id="notice" role="status" hidden></div>
   <script>
     (function () {
@@ -374,6 +418,8 @@
       var realtimeChannel = null;
       var noticeTimer;
       var supabaseClientLoading = null;
+      var editingItemId = "";
+      var selectedDetailItemId = "";
 
       function dateKey(date) {
         return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
@@ -728,9 +774,78 @@
         return item.action === "charge" ? "刚充好" : item.action === "replace" ? "刚换好" : "已完成";
       }
 
+      function actionNoun(item) {
+        return item.action === "charge" ? "充电" : item.action === "replace" ? "更换" : "完成";
+      }
+
+      function formatTaskDate(day) {
+        var date = new Date(day + "T12:00:00");
+        return (date.getMonth() + 1) + "月" + date.getDate() + "日";
+      }
+
+      function renderTaskDetails(item) {
+        selectedDetailItemId = item.id;
+        var daysLeft = daysBetween(dueDate(item), today);
+        var countdown = daysLeft < 0 ? "已超期 " + Math.abs(daysLeft) + " 天" : daysLeft === 0 ? "今天到期" : "还剩 " + daysLeft + " 天";
+        var repeatCount = Number(item.interval) === 1 ? "" : item.interval;
+        document.getElementById("task-detail-heading").textContent = item.title;
+        document.getElementById("task-detail-icon").textContent =
+          item.icon || (item.action === "charge" ? "↯" : item.action === "replace" ? "⟳" : "✓");
+        document.getElementById("task-detail-title").textContent = countdown;
+        document.getElementById("task-detail-subtitle").textContent =
+          "每" + repeatCount + labelUnit(item.unit) + actionNoun(item) + " · 下次" + formatTaskDate(dueDate(item));
+        document.getElementById("task-detail-done").textContent =
+          item.action === "replace" ? "刚换了" : item.action === "charge" ? "刚充好了" : "已完成";
+        document.getElementById("task-detail-date").value = "";
+        document.getElementById("task-detail-date").hidden = true;
+        document.getElementById("task-detail-date").max = today;
+        document.getElementById("task-detail-record-date").textContent = formatTaskDate(item.lastDone);
+        var daysSince = daysBetween(today, item.lastDone);
+        document.getElementById("task-detail-record-relative").textContent = daysSince === 0 ? "今天" : daysSince === 1 ? "昨天" : "";
+        document.getElementById("task-detail-dialog").showModal();
+      }
+
+      function escapeICSText(value) {
+        return String(value).replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+      }
+
+      function addTaskToCalendar(item) {
+        var frequency = { days: "DAILY", weeks: "WEEKLY", months: "MONTHLY", years: "YEARLY" }[item.unit] || "DAILY";
+        var startDay = dueDate(item).replace(/-/g, "");
+        var endDay = addDays(dueDate(item), 1).replace(/-/g, "");
+        var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+        var event = [
+          "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Daily Life Tracker//Task Reminder//ZH",
+          "CALSCALE:GREGORIAN", "BEGIN:VEVENT", "UID:" + item.id + "@daily-life-tracker",
+          "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + startDay, "DTEND;VALUE=DATE:" + endDay,
+          "RRULE:FREQ=" + frequency + ";INTERVAL=" + Number(item.interval),
+          "SUMMARY:" + escapeICSText(item.title),
+          "DESCRIPTION:" + escapeICSText(personName(item.personId) + " · " + item.interval + " " + labelUnit(item.unit) + actionNoun(item)),
+          "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", "DESCRIPTION:" + escapeICSText(item.title), "END:VALARM",
+          "END:VEVENT", "END:VCALENDAR", ""
+        ].join("\r\n");
+        var url = URL.createObjectURL(new Blob([event], { type: "text/calendar;charset=utf-8" }));
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = (item.title.replace(/[\\/:*?"<>|]/g, "_") || "task") + ".ics";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showNotice("已生成日历提醒文件，请在日历中确认添加。");
+      }
+
       function makeTaskRow(item, showAction) {
         var row = document.createElement("article");
         row.className = "task-row";
+        row.tabIndex = 0;
+        row.setAttribute("aria-label", "查看任务详情：" + item.title);
+        row.addEventListener("click", function () { renderTaskDetails(item); });
+        row.addEventListener("keydown", function (event) {
+          if (event.target !== row || (event.key !== "Enter" && event.key !== " ")) return;
+          event.preventDefault();
+          renderTaskDetails(item);
+        });
         var icon = document.createElement("div");
         icon.className = "task-icon";
         icon.textContent = item.icon || (item.action === "charge" ? "↯" : item.action === "replace" ? "⟳" : "✓");
@@ -747,7 +862,7 @@
           done.type = "button";
           done.className = "primary";
           done.textContent = actionText(item);
-          done.addEventListener("click", function () { markDone(item); });
+          done.addEventListener("click", function (event) { event.stopPropagation(); markDone(item); });
           row.appendChild(done);
         }
         var remove = document.createElement("button");
@@ -755,7 +870,7 @@
         remove.className = "quiet";
         remove.textContent = "×";
         remove.setAttribute("aria-label", "删除 " + item.title);
-        remove.addEventListener("click", function () { removeItem(item); });
+        remove.addEventListener("click", function (event) { event.stopPropagation(); removeItem(item); });
         row.appendChild(remove);
         return row;
       }
@@ -1135,14 +1250,19 @@
       function openItemDialog(prefill) {
         var form = document.getElementById("item-form");
         form.reset();
+        editingItemId = prefill ? prefill.id : "";
+        document.querySelector("#item-dialog .dialog-head h2").textContent = prefill ? "编辑设备或事项" : "添加设备或事项";
+        form.querySelector('[type="submit"]').textContent = prefill ? "保存修改" : "保存事项";
         document.getElementById("item-interval").value = prefill ? prefill.interval : 1;
         document.getElementById("item-unit").value = prefill ? prefill.unit : "days";
         document.getElementById("item-action").value = prefill ? prefill.action : "charge";
         document.getElementById("item-title").value = prefill ? prefill.title : "";
         var iconSelect = document.getElementById("item-icon");
-        var knownIcon = prefill && Array.from(iconSelect.options).some(function (option) { return option.value === prefill.icon; });
-        iconSelect.value = prefill ? (knownIcon ? prefill.icon : "custom") : "📦";
-        document.getElementById("custom-icon").value = prefill && !knownIcon ? prefill.icon : "";
+        var fallbackIcon = prefill && prefill.action === "charge" ? "🔋" : prefill && prefill.action === "replace" ? "⟳" : "📦";
+        var prefillIcon = prefill ? (prefill.icon || fallbackIcon) : "📦";
+        var knownIcon = Array.from(iconSelect.options).some(function (option) { return option.value === prefillIcon; });
+        iconSelect.value = knownIcon ? prefillIcon : "custom";
+        document.getElementById("custom-icon").value = knownIcon ? "" : prefillIcon;
         updateCustomIconField();
         document.getElementById("item-last-done").value = prefill && prefill.lastDone ? prefill.lastDone : today;
         document.getElementById("item-dialog").showModal();
@@ -1170,7 +1290,12 @@
       }
 
       async function markDone(item) {
-        item.lastDone = today;
+        markDoneOnDate(item, today);
+      }
+
+      async function markDoneOnDate(item, completedOn) {
+        item.lastDone = completedOn;
+        document.getElementById("task-detail-dialog").close();
         render();
         await persist("life_items", {
           id: item.id, person_id: item.personId, title: item.title, action: item.action, icon: item.icon,
@@ -1264,6 +1389,32 @@
       document.getElementById("open-add").addEventListener("click", function () { openItemDialog(); });
       document.querySelectorAll("[data-open-add]").forEach(function (button) { button.addEventListener("click", function () { openItemDialog(); }); });
       document.querySelectorAll("[data-close-dialog]").forEach(function (button) { button.addEventListener("click", function () { button.closest("dialog").close(); }); });
+      document.getElementById("close-task-details").addEventListener("click", function () { document.getElementById("task-detail-dialog").close(); });
+      document.getElementById("task-detail-done").addEventListener("click", function () {
+        var item = state.items.find(function (entry) { return entry.id === selectedDetailItemId; });
+        if (item) markDone(item);
+      });
+      document.getElementById("task-detail-other-date").addEventListener("click", function () {
+        var input = document.getElementById("task-detail-date");
+        input.hidden = false;
+        input.focus();
+      });
+      document.getElementById("task-detail-date").addEventListener("change", function (event) {
+        var completedOn = event.target.value;
+        var item = state.items.find(function (entry) { return entry.id === selectedDetailItemId; });
+        if (!item || !completedOn || completedOn > today) return;
+        markDoneOnDate(item, completedOn);
+      });
+      document.getElementById("task-detail-calendar").addEventListener("click", function () {
+        var item = state.items.find(function (entry) { return entry.id === selectedDetailItemId; });
+        if (item) addTaskToCalendar(item);
+      });
+      document.getElementById("task-detail-edit").addEventListener("click", function () {
+        var item = state.items.find(function (entry) { return entry.id === selectedDetailItemId; });
+        if (!item) return;
+        document.getElementById("task-detail-dialog").close();
+        openItemDialog(item);
+      });
       document.querySelectorAll("[data-quick]").forEach(function (button) {
         button.addEventListener("click", function () {
           var data = button.dataset.quick.split("|");
@@ -1290,7 +1441,28 @@
           showNotice("请选择或输入一个图标。");
           return;
         }
-        addItem(title, document.getElementById("item-action").value, interval, document.getElementById("item-unit").value, document.getElementById("item-last-done").value || today, icon);
+        var action = document.getElementById("item-action").value;
+        var unit = document.getElementById("item-unit").value;
+        var lastDone = document.getElementById("item-last-done").value || today;
+        if (editingItemId) {
+          var item = state.items.find(function (entry) { return entry.id === editingItemId; });
+          if (item) {
+            item.title = title;
+            item.action = action;
+            item.interval = interval;
+            item.unit = unit;
+            item.lastDone = lastDone;
+            item.icon = icon;
+            render();
+            persist("life_items", {
+              id: item.id, person_id: item.personId, title: item.title, action: item.action, icon: item.icon,
+              interval_count: item.interval, interval_unit: item.unit, last_done: item.lastDone
+            });
+          }
+          editingItemId = "";
+        } else {
+          addItem(title, action, interval, unit, lastDone, icon);
+        }
         document.getElementById("item-dialog").close();
       });
       document.getElementById("weight-form").addEventListener("submit", function (event) {

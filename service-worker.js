@@ -1,4 +1,4 @@
-var CACHE_NAME = "daily-life-tracker-shell-v1";
+var CACHE_NAME = "daily-life-tracker-shell-v2";
 var APP_FILES = [
   "./daily-life-tracker.html",
   "./manifest.webmanifest",
